@@ -181,15 +181,12 @@ public class ArticleManager extends AbstractPostsManager {
         postsRepository.update(basePosts);
     }
 
+    /**
+     * 文章详情：不做审核状态校验，只要文章存在即返回完整正文（htmlContent），游客同样可访问
+     */
     public ArticleInfoResponse info(Long id) {
         Article article = articleRepository.get(id);
         CheckUtil.isEmpty(article, ErrorCodeEn.ARTICLE_NOT_EXIST);
-
-        if (!AuditStateEn.PASS.equals(article.getAuditState())) {
-            User user = LoginUserContext.getUser();
-            CheckUtil.isEmpty(user, ErrorCodeEn.ARTICLE_IN_AUDIT_PROCESS);
-            CheckUtil.isFalse(user.getId().equals(article.getAuthor().getId()), ErrorCodeEn.ARTICLE_IN_AUDIT_PROCESS);
-        }
 
         // 触发文章查看详情事件
         EventBus.emit(EventBus.Topic.POSTS_INFO, article);

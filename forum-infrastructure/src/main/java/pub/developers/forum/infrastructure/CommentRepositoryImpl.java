@@ -1,8 +1,8 @@
 package pub.developers.forum.infrastructure;
 
 import com.github.pagehelper.PageHelper;
-import com.github.pagehelper.PageInfo;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.ObjectUtils;
 import pub.developers.forum.common.model.PageResult;
 import pub.developers.forum.domain.entity.Comment;
 import pub.developers.forum.domain.repository.CommentRepository;
@@ -51,13 +51,33 @@ public class CommentRepositoryImpl implements CommentRepository {
     }
 
     @Override
-    public PageResult<Comment> page(Integer pageNo, Integer pageSize, Long postsId) {
-        PageHelper.startPage(pageNo, pageSize);
+    public PageResult<Comment> pageByOffset(Integer offset, Integer limit, Long postsId) {
+        // count = false：滚动分页不依赖 total，跳过 count 查询，避免深分页额外开销
+        PageHelper.offsetPage(offset, limit, false);
 
         List<CommentDO> commentDOS = commentDAO.queryByPostsId(postsId);
-        PageInfo<CommentDO> pageInfo = new PageInfo<>(commentDOS);
+        if (ObjectUtils.isEmpty(commentDOS)) {
+            return PageResult.build(0L, 0, new ArrayList<>());
+        }
 
-        return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), CommentTransfer.toComments(commentDOS));
+        List<Comment> comments = CommentTransfer.toComments(commentDOS);
+
+        return PageResult.build((long) comments.size(), comments.size(), comments);
+    }
+
+    @Override
+    public PageResult<Comment> pageRepliesByOffset(Integer offset, Integer limit, Long replyId) {
+        // count = false：滚动分页不依赖 total，跳过 count 查询，避免深分页额外开销
+        PageHelper.offsetPage(offset, limit, false);
+
+        List<CommentDO> commentDOS = commentDAO.queryByReplyId(replyId);
+        if (ObjectUtils.isEmpty(commentDOS)) {
+            return PageResult.build(0L, 0, new ArrayList<>());
+        }
+
+        List<Comment> comments = CommentTransfer.toComments(commentDOS);
+
+        return PageResult.build((long) comments.size(), comments.size(), comments);
     }
 
     @Override

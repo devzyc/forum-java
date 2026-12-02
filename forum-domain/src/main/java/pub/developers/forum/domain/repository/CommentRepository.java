@@ -21,7 +21,9 @@ public interface CommentRepository {
 
     List<Comment> queryInReplyIds(Set<Long> replyIds);
 
-    PageResult<Comment> page(Integer pageNo, Integer pageSize, Long postsId);
+    PageResult<Comment> pageByOffset(Integer offset, Integer limit, Long postsId);
+
+    PageResult<Comment> pageRepliesByOffset(Integer offset, Integer limit, Long replyId);
 
     void deleteByPostsId(Long postsId);
 

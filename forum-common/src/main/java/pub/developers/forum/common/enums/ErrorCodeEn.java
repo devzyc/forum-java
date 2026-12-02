@@ -46,6 +46,7 @@ public enum ErrorCodeEn {
 
     COMMENT_NOT_EXIST(1504, "评论不存在"),
     COMMENT_POSTS_NOT_EXIST(1504, "评论帖子不存在"),
+    COMMENT_CONTENT_TOO_LONG(1505, "评论内容过长，最多 1000 字"),
 
     TAG_NOT_MATCH_DOMAIN(7997, "所选标签与当前领域不匹配"),
     TAG_IS_EXIST(7989, "标签已存在"),

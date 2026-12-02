@@ -25,6 +25,8 @@ public interface CommentDAO {
 
     List<CommentDO> queryInReplyIds(@Param("commentIds") List<Long> commentIds);
 
+    List<CommentDO> queryByReplyId(@Param("replyId") Long replyId);
+
     void deleteByPostsId(@Param("postsId") Long id);
 
     List<CommentDO> queryInIds(@Param("ids") Set<Long> ids);

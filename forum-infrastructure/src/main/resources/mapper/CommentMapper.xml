@@ -182,6 +182,14 @@
         order by create_at asc
     </select>
 
+    <select id="queryByReplyId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM <include refid="table"/>
+        WHERE reply_id = #{replyId}
+        and is_delete = 0
+        order by create_at asc
+    </select>
+
     <delete id="deleteByPostsId">
         UPDATE <include refid="table"/>
         SET is_delete = 1

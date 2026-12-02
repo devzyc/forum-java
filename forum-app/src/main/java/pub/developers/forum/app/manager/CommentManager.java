@@ -3,8 +3,7 @@ package pub.developers.forum.app.manager;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
-import pub.developers.forum.api.model.PageRequestModel;
-import pub.developers.forum.api.model.PageResponseModel;
+import pub.developers.forum.api.model.ScrollPageResponseModel;
 import pub.developers.forum.api.request.comment.CommentCreateRequest;
 import pub.developers.forum.api.response.comment.CommentPageResponse;
 import pub.developers.forum.app.support.IsLogin;
@@ -15,6 +14,7 @@ import pub.developers.forum.common.enums.ErrorCodeEn;
 import pub.developers.forum.common.model.PageResult;
 import pub.developers.forum.common.support.CheckUtil;
 import pub.developers.forum.common.support.EventBus;
+import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.BasePosts;
 import pub.developers.forum.domain.entity.Comment;
 import pub.developers.forum.domain.entity.User;
@@ -24,9 +24,11 @@ import pub.developers.forum.domain.repository.UserRepository;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -36,6 +38,11 @@ import java.util.stream.Collectors;
  **/
 @Component
 public class CommentManager {
+
+    /**
+     * 评论列表接口每楼随带的回复预览条数，更多回复走 GET /comment-rest/{commentId}/replies 分页子接口
+     */
+    private static final Integer REPLY_PREVIEW_LIMIT = 5;
 
     @Resource
     private CommentRepository commentRepository;
@@ -48,12 +55,13 @@ public class CommentManager {
 
     @IsLogin
     @Transactional(rollbackFor = Exception.class)
-    public void create(CommentCreateRequest request) {
+    public CommentPageResponse create(CommentCreateRequest request) {
         BasePosts posts = postsRepository.get(request.getPostsId());
         CheckUtil.isEmpty(posts, ErrorCodeEn.POSTS_NOT_EXIST);
 
         Comment comment = CommentTransfer.toComment(request, LoginUserContext.getUser());
 
+        User respondent = null;
         if (!ObjectUtils.isEmpty(comment.getReplyId())) {
             Comment reply = commentRepository.get(comment.getReplyId());
             CheckUtil.isEmpty(reply, ErrorCodeEn.COMMENT_NOT_EXIST);
@@ -63,6 +71,9 @@ public class CommentManager {
                 comment.setReplyReplyId(reply.getId());
                 comment.setReplyId(reply.getReplyId());
             }
+
+            // 被回复人信息（无论被回复的是一楼还是二楼，都取被回复评论的作者），供返回条目的 respondent 字段使用
+            respondent = userRepository.get(reply.getUserId());
         }
 
         // 保存
@@ -75,38 +86,91 @@ public class CommentManager {
         msg.put("commenter", LoginUserContext.getUser().getId());
         msg.put("comment", comment);
         EventBus.emit(EventBus.Topic.COMMENT_CREATE, msg);
+
+        // 返回新评论完整条目（与列表接口列表项同款结构，含归并后的 replyId），供前端本地追加渲染、免重拉全量列表
+        return CommentTransfer.toCommentResponse(comment, LoginUserContext.getUser(), respondent);
     }
 
-    public PageResponseModel<CommentPageResponse> page(PageRequestModel<Long> pageRequest) {
-        PageResult<Comment> pageResult = commentRepository.page(pageRequest.getPageNo(), pageRequest.getPageSize(), pageRequest.getFilter());
+    /**
+     * 分页查询指定帖子的一级评论（offset + limit 滚动分页）
+     * offset/limit 已在 CommentScrollPageRequest 中静默归一化；数据拉空直接返回空列表不报错，
+     * 并发新增导致的条目重复由前端按 id 去重；每楼随带前 REPLY_PREVIEW_LIMIT 条回复预览与回复总数 replyCount
+     */
+    public ScrollPageResponseModel<CommentPageResponse> page(Long postsId, Integer offset, Integer limit) {
+        PageResult<Comment> pageResult = commentRepository.pageByOffset(offset, limit, postsId);
 
-        if (ObjectUtils.isEmpty(pageResult.getList())) {
-            return PageResponseModel.build(pageResult.getTotal(), pageResult.getSize(), new ArrayList<>());
+        List<Comment> firstFloorComments = SafesUtil.ofList(pageResult.getList());
+        if (firstFloorComments.isEmpty()) {
+            return ScrollPageResponseModel.build(new ArrayList<>(), Boolean.FALSE);
         }
 
-        List<User> users = userRepository.queryByIds(pageResult.getList().stream()
-                .map(Comment::getUserId)
-                .collect(Collectors.toList()));
+        // 本次返回条数达到 limit 视为后面可能还有数据，已到末尾则为 false
+        Boolean hasMore = firstFloorComments.size() >= limit;
 
-        List<CommentPageResponse> responses = CommentTransfer.toCommentPageResponses(pageResult.getList(), users, false);
+        // 批量查当前页一楼下的全部回复：按楼分组计数（replyCount）+ 截断出预览子集
+        List<Comment> replies = SafesUtil.ofList(commentRepository.queryInReplyIds(
+                firstFloorComments.stream().map(Comment::getId).collect(Collectors.toSet())));
+        Map<Long, List<Comment>> repliesByFloor = replies.stream()
+                .collect(Collectors.groupingBy(Comment::getReplyId, HashMap::new, Collectors.toList()));
 
-        List<Comment> replies = commentRepository.queryInReplyIds(pageResult.getList().stream()
-                .map(Comment::getId)
-                .collect(Collectors.toSet()));
-        if (ObjectUtils.isEmpty(replies)) {
-            return PageResponseModel.build(pageResult.getTotal(), pageResult.getSize(), responses);
+        List<Comment> previewReplies = new ArrayList<>();
+        repliesByFloor.forEach((floorId, floorReplies) ->
+                previewReplies.addAll(floorReplies.subList(0, Math.min(REPLY_PREVIEW_LIMIT, floorReplies.size()))));
+
+        Set<Long> userIds = new HashSet<>();
+        firstFloorComments.forEach(comment -> userIds.add(comment.getUserId()));
+        replies.forEach(comment -> userIds.add(comment.getUserId()));
+        List<User> users = userRepository.queryByIds(new ArrayList<>(userIds));
+
+        // respondent 解析来源传全量回复，避免截断导致“被炆目标不在预览子集”时丢失被回复人信息
+        List<CommentPageResponse> previewResponses = CommentTransfer.toCommentPageResponses(previewReplies, users, true, replies);
+        Map<Long, List<CommentPageResponse>> previewResponsesByFloor = previewResponses.stream()
+                .collect(Collectors.groupingBy(CommentPageResponse::getReplyId, HashMap::new, Collectors.toList()));
+
+        // 转换保序（与一楼查询的 create_at desc 顺序一一对应），不能走 Map 收集，否则排序丢失
+        List<CommentPageResponse> responses = CommentTransfer.toCommentPageResponses(firstFloorComments, users, false);
+        for (int i = 0; i < responses.size(); i++) {
+            CommentPageResponse response = responses.get(i);
+            Long floorId = firstFloorComments.get(i).getId();
+
+            List<CommentPageResponse> floorPreview = previewResponsesByFloor.getOrDefault(floorId, new ArrayList<>());
+            floorPreview.forEach(floorResponse -> floorResponse.setReplies(new ArrayList<>()));
+
+            response.setReplies(floorPreview);
+            response.setReplyCount((long) repliesByFloor.getOrDefault(floorId, new ArrayList<>()).size());
         }
 
-        List<User> replyUsers = userRepository.queryByIds(replies.stream()
-                .map(Comment::getUserId)
-                .collect(Collectors.toList()));
-        List<CommentPageResponse> replyComments = CommentTransfer.toCommentPageResponses(replies, replyUsers, true);
-        responses.forEach(response -> {
-            response.setReplies(replyComments.stream().filter(replyComment ->
-                    replyComment.getReplyId().equals(response.getId()))
-                    .collect(Collectors.toList()));
-        });
+        return ScrollPageResponseModel.build(responses, hasMore);
+    }
 
-        return PageResponseModel.build(pageResult.getTotal(), pageResult.getSize(), responses);
+    /**
+     * 分页查询指定一级评论下的回复列表（offset + limit 滚动分页）
+     */
+    public ScrollPageResponseModel<CommentPageResponse> pageReplies(Long commentId, Integer offset, Integer limit) {
+        CheckUtil.isEmpty(commentRepository.get(commentId), ErrorCodeEn.COMMENT_NOT_EXIST);
+
+        PageResult<Comment> pageResult = commentRepository.pageRepliesByOffset(offset, limit, commentId);
+
+        List<Comment> replies = SafesUtil.ofList(pageResult.getList());
+        if (replies.isEmpty()) {
+            return ScrollPageResponseModel.build(new ArrayList<>(), Boolean.FALSE);
+        }
+
+        // 被炆目标（replyReplyId）可能不在本页，补查后再解析 respondent
+        Set<Long> targetIds = replies.stream()
+                .map(Comment::getReplyReplyId)
+                .filter(targetId -> !ObjectUtils.isEmpty(targetId))
+                .collect(Collectors.toSet());
+        List<Comment> targets = targetIds.isEmpty() ? new ArrayList<>() : commentRepository.queryInIds(targetIds);
+
+        Set<Long> userIds = new HashSet<>();
+        replies.forEach(comment -> userIds.add(comment.getUserId()));
+        targets.forEach(comment -> userIds.add(comment.getUserId()));
+        List<User> users = userRepository.queryByIds(new ArrayList<>(userIds));
+
+        List<CommentPageResponse> responses = CommentTransfer.toCommentPageResponses(replies, users, true, targets);
+        responses.forEach(response -> response.setReplies(new ArrayList<>()));
+
+        return ScrollPageResponseModel.build(responses, replies.size() >= limit);
     }
 }
