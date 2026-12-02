@@ -4,8 +4,11 @@ import org.springframework.web.bind.annotation.*;
 import pub.developers.forum.api.model.PageRequestModel;
 import pub.developers.forum.api.model.PageResponseModel;
 import pub.developers.forum.api.model.ResultModel;
+import pub.developers.forum.api.model.ScrollPageResponseModel;
 import pub.developers.forum.api.request.article.ArticleSaveArticleRequest;
+import pub.developers.forum.api.request.article.ArticleScrollPageRequest;
 import pub.developers.forum.api.response.article.ArticleInfoResponse;
+import pub.developers.forum.api.response.article.ArticleUserPageResponse;
 import pub.developers.forum.api.response.comment.CommentPageResponse;
 import pub.developers.forum.api.service.ArticleApiService;
 import pub.developers.forum.api.service.CommentApiService;
@@ -38,6 +41,18 @@ public class ArticleRestController {
     @PostMapping("/{id}")
     public ResultModel<ArticleInfoResponse> get(@PathVariable("id") Long id) {
         return articleApiService.info(id);
+    }
+
+    /**
+     * 获取全站文章列表 REST API（滚动分页 offset + limit），文章可来自任意用户，仅返回审核通过的文章
+     * offset 默认 0、负数静默纠正为 0；limit 默认 10、上限 50，越界直接截断为 50
+     * 数据拉空时返回空列表不报错；并发新增导致的重复条目由前端按 id 自行去重
+     */
+    @GetMapping("/articles")
+    public ResultModel<ScrollPageResponseModel<ArticleUserPageResponse>> getArticles(
+            @RequestParam(required = false) Integer offset,
+            @RequestParam(required = false) Integer limit) {
+        return articleApiService.getArticles(new ArticleScrollPageRequest(offset, limit));
     }
 
     /**

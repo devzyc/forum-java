@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
 import pub.developers.forum.api.model.PageRequestModel;
 import pub.developers.forum.api.model.PageResponseModel;
+import pub.developers.forum.api.model.ScrollPageResponseModel;
 import pub.developers.forum.api.request.AdminBooleanRequest;
 import pub.developers.forum.api.request.article.*;
 import pub.developers.forum.api.response.article.ArticleInfoResponse;
@@ -109,6 +110,27 @@ public class ArticleManager extends AbstractPostsManager {
                 .build();
 
         return pageQuery(pageRequestModel, pageQueryValue);
+    }
+
+    /**
+     * 全站文章滚动分页（offset + limit），文章可来自任意用户，仅吐审核通过的文章
+     * offset/limit 已在 ArticleScrollPageRequest 中静默归一化；
+     * 数据拉空直接返回空列表不报错，并发新增导致的条目重复由前端按 id 去重
+     */
+    public ScrollPageResponseModel<ArticleUserPageResponse> getArticles(ArticleScrollPageRequest request) {
+        List<String> auditStates = new ArrayList<>();
+        auditStates.add(AuditStateEn.PASS.getValue());
+
+        PostsPageQueryValue pageQueryValue = PostsPageQueryValue.builder()
+                .auditStates(auditStates)
+                .build();
+
+        PageResult<Article> pageResult = articleRepository.pageByOffset(request.getOffset(), request.getLimit(), pageQueryValue);
+
+        // 本次返回条数达到 limit 视为后面可能还有数据，已到末尾（含拉空）则为 false
+        Boolean hasMore = SafesUtil.ofList(pageResult.getList()).size() >= request.getLimit();
+
+        return ScrollPageResponseModel.build(ArticleTransfer.toArticleUserPageResponses(pageResult.getList()), hasMore);
     }
 
     @IsLogin(role = UserRoleEn.ADMIN)

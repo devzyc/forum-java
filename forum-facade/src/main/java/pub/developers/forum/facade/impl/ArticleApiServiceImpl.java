@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import pub.developers.forum.api.model.PageRequestModel;
 import pub.developers.forum.api.model.PageResponseModel;
 import pub.developers.forum.api.model.ResultModel;
+import pub.developers.forum.api.model.ScrollPageResponseModel;
 import pub.developers.forum.api.request.AdminBooleanRequest;
 import pub.developers.forum.api.request.article.*;
 import pub.developers.forum.api.response.article.ArticleInfoResponse;
@@ -46,6 +47,14 @@ public class ArticleApiServiceImpl implements ArticleApiService {
         PageRequestModelValidator.validator(pageRequestModel);
 
         return ResultModelUtil.success(articleManager.authorPage(pageRequestModel));
+    }
+
+    /**
+     * offset/limit 非法值已在 ArticleScrollPageRequest 的 setter 中静默归一化，无需额外校验
+     */
+    @Override
+    public ResultModel<ScrollPageResponseModel<ArticleUserPageResponse>> getArticles(ArticleScrollPageRequest request) {
+        return ResultModelUtil.success(articleManager.getArticles(request));
     }
 
     @Override

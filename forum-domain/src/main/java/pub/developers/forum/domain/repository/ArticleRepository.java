@@ -18,4 +18,9 @@ public interface ArticleRepository {
     void update(Article article);
 
     PageResult<Article> page(Integer pageNo, Integer pageSize, PostsPageQueryValue pageQueryValue);
+
+    /**
+     * 滚动分页（LIMIT + OFFSET），不做 count 查询
+     */
+    PageResult<Article> pageByOffset(Integer offset, Integer limit, PostsPageQueryValue pageQueryValue);
 }

@@ -117,6 +117,27 @@ public class ArticleRepositoryImpl implements ArticleRepository {
             return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), new ArrayList<>());
         }
 
+        List<Article> articles = assembleArticles(postsDOS);
+
+        return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), articles);
+    }
+
+    @Override
+    public PageResult<Article> pageByOffset(Integer offset, Integer limit, PostsPageQueryValue pageQueryValue) {
+        // count = false：滚动分页不依赖 total，跳过 count 查询，避免深分页额外开销
+        PageHelper.offsetPage(offset, limit, false);
+
+        List<PostsDO> postsDOS = postsDAO.queryByValue(pageQueryValue);
+        if (ObjectUtils.isEmpty(postsDOS)) {
+            return PageResult.build(0L, 0, new ArrayList<>());
+        }
+
+        List<Article> articles = assembleArticles(postsDOS);
+
+        return PageResult.build((long) articles.size(), articles.size(), articles);
+    }
+
+    private List<Article> assembleArticles(List<PostsDO> postsDOS) {
         Set<Long> userIds = SafesUtil.ofList(postsDOS).stream().map(PostsDO::getAuthorId).collect(Collectors.toSet());
         List<User> users = UserTransfer.toUsers(userDAO.queryInIds(userIds));
 
@@ -124,16 +145,13 @@ public class ArticleRepositoryImpl implements ArticleRepository {
         List<TagPostsMappingDO> tagPostsMappingDOS = tagPostsMappingDAO.queryInPostsIds(postsIds);
 
         if (ObjectUtils.isEmpty(tagPostsMappingDOS)) {
-            List<Article> articles = PostsTransfer.toArticles(postsDOS, users, tagPostsMappingDOS, new ArrayList<>());
-            return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), articles);
+            return PostsTransfer.toArticles(postsDOS, users, tagPostsMappingDOS, new ArrayList<>());
         }
 
         Set<Long> tagIds = SafesUtil.ofList(tagPostsMappingDOS).stream().map(TagPostsMappingDO::getTagId).collect(Collectors.toSet());
         List<Tag> tags = TagTransfer.toTags(tagDAO.queryInIds(tagIds));
 
-        List<Article> articles = PostsTransfer.toArticles(postsDOS, users, tagPostsMappingDOS, tags);
-
-        return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), articles);
+        return PostsTransfer.toArticles(postsDOS, users, tagPostsMappingDOS, tags);
     }
 
 }
