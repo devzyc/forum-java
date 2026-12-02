@@ -28,7 +28,7 @@ public class TagQueryResponse implements Serializable {
     private Long refCount;
 
     /**
-     * 是否为热门标签（refCount 排名前10），动态计算不入库
+     * 是否为热门标签（refCount 排名前6），动态计算不入库
      */
     private Boolean isHot;
 

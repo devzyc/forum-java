@@ -32,12 +32,12 @@ public class TagTransfer {
     /**
      * 热门标签数量：按 refCount 排名前 N
      */
-    private static final int HOT_TAG_LIMIT = 10;
+    private static final int HOT_TAG_LIMIT = 6;
 
     public static List<TagQueryResponse> toTagQueryAllResponses(List<Tag> tags) {
         List<TagQueryResponse> responses = new ArrayList<>();
 
-        // 动态计算热门标签：refCount 最高的前 10 个（不入库，每次请求重新算）
+        // 动态计算热门标签：refCount 最高的前 6 个（不入库，每次请求重新算）
         Set<Long> hotIds = SafesUtil.ofList(tags).stream()
                 .filter(tag -> tag.getRefCount() != null && tag.getRefCount() > 0)
                 .sorted((a, b) -> Long.compare(b.getRefCount(), a.getRefCount()))
