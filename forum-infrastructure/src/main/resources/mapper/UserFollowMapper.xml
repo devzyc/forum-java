@@ -66,4 +66,15 @@
         and followed_type = #{type}
     </select>
 
+    <select id="getFollowedIds" resultType="long">
+        select followed
+        from <include refid="table"/>
+        where follower = #{follower}
+        and followed_type = #{type}
+        and followed in
+        <foreach collection="followedIds" item="followedId" open="(" separator="," close=")">
+            #{followedId}
+        </foreach>
+    </select>
+
 </mapper>

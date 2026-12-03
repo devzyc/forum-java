@@ -10,7 +10,10 @@ import pub.developers.forum.infrastructure.dal.dataobject.UserFollowDO;
 import pub.developers.forum.infrastructure.transfer.LikeTransfer;
 
 import javax.annotation.Resource;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author Qiangqiang.Bian
@@ -48,5 +51,14 @@ public class LikeRepositoryImpl implements LikeRepository {
         }
 
         return LikeTransfer.toLike(userFollowDOS.get(0));
+    }
+
+    @Override
+    public Set<Long> getLikedPostsIds(Long userId, Set<Long> postsIds) {
+        if (ObjectUtils.isEmpty(postsIds)) {
+            return Collections.emptySet();
+        }
+
+        return new HashSet<>(userFollowDAO.getFollowedIds(userId, FollowedTypeEn.POSTS.getValue(), postsIds));
     }
 }

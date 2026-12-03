@@ -134,7 +134,20 @@ public class ArticleManager extends AbstractPostsManager {
         // 本次返回条数达到 limit 视为后面可能还有数据，已到末尾（含拉空）则为 false
         Boolean hasMore = SafesUtil.ofList(pageResult.getList()).size() >= request.getLimit();
 
-        return ScrollPageResponseModel.build(ArticleTransfer.toArticleUserPageResponses(pageResult.getList()), hasMore);
+        List<ArticleUserPageResponse> responses = ArticleTransfer.toArticleUserPageResponses(pageResult.getList());
+
+        // 口径与详情接口一致：登录用户返回真实点赞态（本页一次批量查库），游客/脏 token 恒 false 不查库
+        User loginUser = LoginUserContext.getUser();
+        if (ObjectUtils.isEmpty(loginUser)) {
+            SafesUtil.ofList(responses).forEach(response -> response.setIsLiking(Boolean.FALSE));
+        } else {
+            Set<Long> postsIds = new HashSet<>();
+            SafesUtil.ofList(responses).forEach(response -> postsIds.add(response.getId()));
+            Set<Long> likedPostsIds = likeRepository.getLikedPostsIds(loginUser.getId(), postsIds);
+            SafesUtil.ofList(responses).forEach(response -> response.setIsLiking(likedPostsIds.contains(response.getId())));
+        }
+
+        return ScrollPageResponseModel.build(responses, hasMore);
     }
 
     @IsLogin(role = UserRoleEn.ADMIN)

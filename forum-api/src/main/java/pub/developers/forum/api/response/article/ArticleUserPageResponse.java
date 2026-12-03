@@ -53,6 +53,11 @@ public class ArticleUserPageResponse implements Serializable {
 
     private Long comments;
 
+    /**
+     * 当前登录用户是否已对该文章点赞（游客固定 false）
+     */
+    private Boolean isLiking;
+
     private List<TagVO> tags;
 
 }

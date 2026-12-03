@@ -4,6 +4,7 @@ import org.apache.ibatis.annotations.Param;
 import pub.developers.forum.infrastructure.dal.dataobject.UserFollowDO;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author Qiangqiang.Bian
@@ -19,4 +20,6 @@ public interface UserFollowDAO {
     void delete(@Param("id") Long id);
 
     List<Long> getAllFollowerIds(@Param("follower") Long follower, @Param("type") String type);
+
+    List<Long> getFollowedIds(@Param("follower") Long follower, @Param("type") String type, @Param("followedIds") Set<Long> followedIds);
 }
