@@ -23,6 +23,7 @@ import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.*;
 import pub.developers.forum.domain.entity.value.PostsPageQueryValue;
 import pub.developers.forum.domain.repository.ArticleRepository;
+import pub.developers.forum.domain.repository.LikeRepository;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
@@ -41,6 +42,9 @@ public class ArticleManager extends AbstractPostsManager {
 
     @Resource
     private ArticleRepository articleRepository;
+
+    @Resource
+    private LikeRepository likeRepository;
 
     private static final Long INIT_SORT = 1000L;
 
@@ -191,7 +195,13 @@ public class ArticleManager extends AbstractPostsManager {
         // 触发文章查看详情事件
         EventBus.emit(EventBus.Topic.POSTS_INFO, article);
 
-        return ArticleTransfer.toArticleInfoResponse(article);
+        ArticleInfoResponse response = ArticleTransfer.toArticleInfoResponse(article);
+        // 当前登录用户是否已点赞；游客未登录固定 false，不查库
+        User loginUser = LoginUserContext.getUser();
+        response.setIsLiking(ObjectUtils.isEmpty(loginUser)
+                ? Boolean.FALSE
+                : likeRepository.get(id, loginUser.getId()) != null);
+        return response;
     }
 
     private PageResponseModel<ArticleUserPageResponse> pageQuery(PageRequestModel pageRequestModel, PostsPageQueryValue pageQueryValue) {

@@ -39,7 +39,7 @@ public class EventBus {
         POSTS_INFO,
         POSTS_DELETE,
 
-        APPROVAL_CREATE,
+        LIKE_CREATE,
 
         COMMENT_CREATE,
         ;

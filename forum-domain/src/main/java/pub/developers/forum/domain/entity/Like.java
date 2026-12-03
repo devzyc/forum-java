@@ -11,7 +11,7 @@ import lombok.*;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class Approval extends BaseEntity {
+public class Like extends BaseEntity {
 
     private Long postsId;
 

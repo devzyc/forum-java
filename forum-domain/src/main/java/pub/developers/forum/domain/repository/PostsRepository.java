@@ -25,9 +25,9 @@ public interface PostsRepository {
 
     void increaseViews(Long id, Date updateAt);
 
-    void increaseApproval(Long id, Date updateAt);
+    void increaseLikeCount(Long id, Date updateAt);
 
-    void decreaseApproval(Long id, Date updateAt);
+    void decreaseLikeCount(Long id, Date updateAt);
 
     void delete(Long id);
 

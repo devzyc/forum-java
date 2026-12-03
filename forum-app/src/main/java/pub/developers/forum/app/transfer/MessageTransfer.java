@@ -36,7 +36,7 @@ public class MessageTransfer {
                 }
             });
 
-            if (MessageTypeEn.APPROVAL_ARTICLE.equals(message.getType())
+            if (MessageTypeEn.LIKE_ARTICLE.equals(message.getType())
                     || MessageTypeEn.COMMENT_ARTICLE.equals(message.getType())) {
                 SafesUtil.ofList(postsList).forEach(posts -> {
                     if (posts.getId().equals(Long.valueOf(message.getTitle()))) {

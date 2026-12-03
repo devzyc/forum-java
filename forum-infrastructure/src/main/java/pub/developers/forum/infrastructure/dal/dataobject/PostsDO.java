@@ -26,7 +26,7 @@ public class PostsDO extends BaseDO {
 
     private Long views;
 
-    private Long approvals;
+    private Long likeCount;
 
     private Long comments;
 

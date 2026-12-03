@@ -44,7 +44,7 @@ public class PostsVO implements Serializable {
 
     private Long views;
 
-    private Long approvals;
+    private Long likeCount;
 
     private Long comments;
 

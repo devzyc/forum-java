@@ -13,7 +13,7 @@
         <result column="title" property="title"/>
         <result column="html_content" property="htmlContent"/>
         <result column="views" property="views"/>
-        <result column="approvals" property="approvals"/>
+        <result column="like_count" property="likeCount"/>
         <result column="comments" property="comments"/>
         <result column="head_img" property="headImg"/>
         <result column="official" property="official"/>
@@ -26,7 +26,7 @@
     <sql id="all_column">
         id, is_delete, create_at, update_at,
         audit_state, author_id, title, html_content,
-        views, approvals, comments, head_img, official, top, sort, marrow, comment_id
+        views, like_count, comments, head_img, official, top, sort, marrow, comment_id
     </sql>
 
     <sql id="table_name">forum_posts</sql>
@@ -49,8 +49,8 @@
             <if test="views != null">
                 and views = #{views}
             </if>
-            <if test="approvals != null">
-                and approvals = #{approvals}
+            <if test="likeCount != null">
+                and like_count = #{likeCount}
             </if>
             <if test="comments != null">
                 and comments = #{comments}
@@ -112,7 +112,7 @@
     <insert id="insert" useGeneratedKeys="true" keyColumn="id" keyProperty="id" parameterType="pub.developers.forum.infrastructure.dal.dataobject.PostsDO">
         INSERT INTO <include refid="table_name"/>
         ( audit_state, author_id, title, html_content,
-        views, approvals, comments, head_img, official, top, sort, marrow, comment_id, create_at )
+        views, like_count, comments, head_img, official, top, sort, marrow, comment_id, create_at )
         VALUES
         (
         #{auditState},
@@ -120,7 +120,7 @@
         #{title},
         #{htmlContent},
         #{views},
-        #{approvals},
+        #{likeCount},
         #{comments},
         #{headImg},
         #{official},
@@ -154,7 +154,7 @@
             <if test ='null != title'>title = #{title},</if>
             <if test ='null != htmlContent'>html_content = #{htmlContent},</if>
             <if test ='null != views'>views = #{views},</if>
-            <if test ='null != approvals'>approvals = #{approvals},</if>
+            <if test ='null != likeCount'>like_count = #{likeCount},</if>
             <if test ='null != comments'>comments = #{comments},</if>
             <if test ='null != headImg'>head_img = #{headImg},</if>
             <if test ='null != official'>official = #{official},</if>
@@ -214,15 +214,15 @@
         where id = #{id}
     </delete>
 
-    <update id="increaseApproval">
+    <update id="increaseLikeCount">
         update <include refid="table_name"/>
-        set approvals = approvals + 1, update_at = #{updateAt}
+        set like_count = like_count + 1, update_at = #{updateAt}
         where id = #{id}
     </update>
 
-    <update id="decreaseApproval">
+    <update id="decreaseLikeCount">
         update <include refid="table_name"/>
-        set approvals = approvals - 1, update_at = #{updateAt}
+        set like_count = like_count - 1, update_at = #{updateAt}
         where id = #{id}
     </update>
 

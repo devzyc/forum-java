@@ -37,9 +37,9 @@ public interface PostsDAO {
 
     void delete(Long id);
 
-    void increaseApproval(@Param("id") Long id, @Param("updateAt") Date updateAt);
+    void increaseLikeCount(@Param("id") Long id, @Param("updateAt") Date updateAt);
 
-    void decreaseApproval(@Param("id") Long id, @Param("updateAt") Date updateAt);
+    void decreaseLikeCount(@Param("id") Long id, @Param("updateAt") Date updateAt);
 
     List<Long> getAllIdByAuthorId(@Param("authorId") Long authorId, @Param("auditState") String auditState);
 }

@@ -16,14 +16,14 @@ import java.util.List;
  * @desc
  **/
 @Component
-public class FoodApprovalCreateListener extends EventBus.EventHandler<Pair<Long>> {
+public class FoodLikeCreateListener extends EventBus.EventHandler<Pair<Long>> {
 
     @Resource
     private UserFoodRepository userFoodRepository;
 
     @Override
     public EventBus.Topic topic() {
-        return EventBus.Topic.APPROVAL_CREATE;
+        return EventBus.Topic.LIKE_CREATE;
     }
 
     @Override

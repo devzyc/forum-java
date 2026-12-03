@@ -56,13 +56,13 @@ public class PostsRepositoryImpl implements PostsRepository {
     }
 
     @Override
-    public void increaseApproval(Long id, Date updateAt) {
-        postsDAO.increaseApproval(id, updateAt);
+    public void increaseLikeCount(Long id, Date updateAt) {
+        postsDAO.increaseLikeCount(id, updateAt);
     }
 
     @Override
-    public void decreaseApproval(Long id, Date updateAt) {
-        postsDAO.decreaseApproval(id, updateAt);
+    public void decreaseLikeCount(Long id, Date updateAt) {
+        postsDAO.decreaseLikeCount(id, updateAt);
     }
 
     @Override

@@ -3,11 +3,11 @@ package pub.developers.forum.infrastructure;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.ObjectUtils;
 import pub.developers.forum.common.enums.FollowedTypeEn;
-import pub.developers.forum.domain.entity.Approval;
-import pub.developers.forum.domain.repository.ApprovalRepository;
+import pub.developers.forum.domain.entity.Like;
+import pub.developers.forum.domain.repository.LikeRepository;
 import pub.developers.forum.infrastructure.dal.dao.UserFollowDAO;
 import pub.developers.forum.infrastructure.dal.dataobject.UserFollowDO;
-import pub.developers.forum.infrastructure.transfer.ApprovalTransfer;
+import pub.developers.forum.infrastructure.transfer.LikeTransfer;
 
 import javax.annotation.Resource;
 import java.util.List;
@@ -18,26 +18,26 @@ import java.util.List;
  * @desc
  **/
 @Repository
-public class ApprovalRepositoryImpl implements ApprovalRepository {
+public class LikeRepositoryImpl implements LikeRepository {
 
     @Resource
     private UserFollowDAO userFollowDAO;
 
     @Override
-    public void save(Approval approval) {
-        UserFollowDO userFollowDO = ApprovalTransfer.toUserFollowDO(approval);
+    public void save(Like like) {
+        UserFollowDO userFollowDO = LikeTransfer.toUserFollowDO(like);
         userFollowDO.initBase();
 
         userFollowDAO.insert(userFollowDO);
     }
 
     @Override
-    public void delete(Long approvalId) {
-        userFollowDAO.delete(approvalId);
+    public void delete(Long likeId) {
+        userFollowDAO.delete(likeId);
     }
 
     @Override
-    public Approval get(Long postsId, Long userId) {
+    public Like get(Long postsId, Long userId) {
         List<UserFollowDO> userFollowDOS = userFollowDAO.query(UserFollowDO.builder()
                 .follower(userId)
                 .followed(postsId)
@@ -47,6 +47,6 @@ public class ApprovalRepositoryImpl implements ApprovalRepository {
             return null;
         }
 
-        return ApprovalTransfer.toApproval(userFollowDOS.get(0));
+        return LikeTransfer.toLike(userFollowDOS.get(0));
     }
 }

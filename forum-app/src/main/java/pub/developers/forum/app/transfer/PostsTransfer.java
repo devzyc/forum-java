@@ -52,7 +52,7 @@ public class PostsTransfer {
                     .title(posts.getTitle())
                     .top(posts.getTop())
                     .views(posts.getViews())
-                    .approvals(posts.getApprovals())
+                    .likeCount(posts.getLikeCount())
                     .solution(solution)
                     .build();
 

@@ -12,7 +12,7 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum MessageTypeEn {
     USER_REGISTER_NOTIFY_ADMIN("USER_REGISTER_NOTIFY_ADMIN", "新用户注册通知管理员"),
-    APPROVAL_ARTICLE("APPROVAL_ARTICLE", "点赞文章"),
+    LIKE_ARTICLE("LIKE_ARTICLE", "点赞文章"),
     COMMENT_ARTICLE("COMMENT_ARTICLE", "评论文章"),
 
     FOLLOW_USER("FOLLOW_USER", "用户关注"),

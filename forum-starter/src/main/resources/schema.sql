@@ -87,7 +87,7 @@ CREATE TABLE `forum_posts` (
   `title` varchar(256) NOT NULL COMMENT '标题',
   `html_content` longtext NULL COMMENT 'html内容',
   `views` bigint(11) NOT NULL DEFAULT '0' COMMENT '浏览量',
-  `approvals` bigint(11) NOT NULL DEFAULT '0' COMMENT '点赞量/收藏量',
+  `like_count` bigint(11) NOT NULL DEFAULT '0' COMMENT '点赞数',
   `comments` bigint(11) NOT NULL DEFAULT '0' COMMENT '评论量',
   `head_img` varchar(8192) NOT NULL DEFAULT '' COMMENT '文章头图',
   `official` tinyint(2) unsigned NOT NULL DEFAULT '0' COMMENT '官方',

@@ -25,7 +25,7 @@ public class BasePosts extends BaseEntity {
 
     private Long views;
 
-    private Long approvals;
+    private Long likeCount;
 
     private Long comments;
 

@@ -19,7 +19,7 @@ import javax.annotation.Resource;
  * @desc
  **/
 @Component
-public class MessageApprovalCreateListener extends EventBus.EventHandler<Pair<Long>> {
+public class MessageLikeCreateListener extends EventBus.EventHandler<Pair<Long>> {
 
     @Resource
     private MessageRepository messageRepository;
@@ -29,7 +29,7 @@ public class MessageApprovalCreateListener extends EventBus.EventHandler<Pair<Lo
 
     @Override
     public EventBus.Topic topic() {
-        return EventBus.Topic.APPROVAL_CREATE;
+        return EventBus.Topic.LIKE_CREATE;
     }
 
     @Override
@@ -56,7 +56,7 @@ public class MessageApprovalCreateListener extends EventBus.EventHandler<Pair<Lo
                         .id(userId.toString())
                         .type(IdValueTypeEn.USER_ID)
                         .build())
-                .type(MessageTypeEn.APPROVAL_ARTICLE)
+                .type(MessageTypeEn.LIKE_ARTICLE)
                 .build();
 
         messageRepository.save(message);

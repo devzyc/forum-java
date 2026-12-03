@@ -65,7 +65,7 @@ public class MessageManager {
         SafesUtil.ofList(pageResult.getList()).forEach(message1 -> {
             userIds.add(Long.valueOf(message1.getSender().getId()));
 
-            if (MessageTypeEn.APPROVAL_ARTICLE.equals(message.getType())
+            if (MessageTypeEn.LIKE_ARTICLE.equals(message.getType())
                     || MessageTypeEn.COMMENT_ARTICLE.equals(message.getType())) {
                 postsIds.add(Long.valueOf(message1.getTitle()));
             }

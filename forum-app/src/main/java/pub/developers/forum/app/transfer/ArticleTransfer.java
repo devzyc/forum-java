@@ -39,7 +39,7 @@ public class ArticleTransfer {
                 .title(article.getTitle())
                 .top(article.getTop())
                 .views(article.getViews())
-                .approvals(article.getApprovals())
+                .likeCount(article.getLikeCount())
                 .auditState(article.getAuditState().getValue())
                 .build();
     }
@@ -63,7 +63,7 @@ public class ArticleTransfer {
                     .title(article.getTitle())
                     .top(article.getTop())
                     .views(article.getViews())
-                    .approvals(article.getApprovals())
+                    .likeCount(article.getLikeCount())
                     .build();
         }).collect(Collectors.toList());
     }
@@ -91,7 +91,7 @@ public class ArticleTransfer {
 
         if (!update) {
             article.setViews(0L);
-            article.setApprovals(0L);
+            article.setLikeCount(0L);
             article.setComments(0L);
             article.setMarrow(false);
             article.setOfficial(false);

@@ -102,7 +102,7 @@ public class PostsTransfer {
     private static void pickPostsDO(PostsDO postsDO, BasePosts basePosts) {
         postsDO.initBase();
         postsDO.setId(basePosts.getId());
-        postsDO.setApprovals(basePosts.getApprovals());
+        postsDO.setLikeCount(basePosts.getLikeCount());
         postsDO.setAuditState(basePosts.getAuditState().getValue());
         postsDO.setAuthorId(basePosts.getAuthor().getId());
         postsDO.setComments(basePosts.getComments());
@@ -163,7 +163,7 @@ public class PostsTransfer {
         basePosts.setAuditState(AuditStateEn.getEntity(postsDO.getAuditState()));
         basePosts.setHtmlContent(postsDO.getHtmlContent());
         basePosts.setComments(postsDO.getComments());
-        basePosts.setApprovals(postsDO.getApprovals());
+        basePosts.setLikeCount(postsDO.getLikeCount());
         basePosts.setViews(postsDO.getViews());
         basePosts.setAuthorId(postsDO.getAuthorId());
 

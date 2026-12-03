@@ -27,7 +27,7 @@ public class MessagePostsDeleteListener extends EventBus.EventHandler<BasePosts>
 
     @Override
     public void onMessage(BasePosts basePosts) {
-        messageRepository.deleteInTypesAndTitle(Arrays.asList(MessageTypeEn.APPROVAL_ARTICLE
+        messageRepository.deleteInTypesAndTitle(Arrays.asList(MessageTypeEn.LIKE_ARTICLE
                 , MessageTypeEn.COMMENT_ARTICLE), basePosts.getId().toString());
     }
 }
