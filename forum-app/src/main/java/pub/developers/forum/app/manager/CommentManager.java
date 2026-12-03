@@ -79,8 +79,11 @@ public class CommentManager {
         // 保存
         commentRepository.save(comment);
 
-        // 增加帖子评论数
-        postsRepository.increaseComments(posts.getId(), posts.getUpdateAt());
+        // 只有一级评论才增加帖子评论数：列表/详情接口返回的 comments 语义是“对本篇文章的评论数”，
+        // 二次盖楼的回复不参与统计（回复数已随评论列表接口每楼的 replyCount 下发）
+        if (ObjectUtils.isEmpty(comment.getReplyId())) {
+            postsRepository.increaseComments(posts.getId(), posts.getUpdateAt());
+        }
 
         Map<String, Object> msg = new HashMap<>();
         msg.put("commenter", LoginUserContext.getUser().getId());
