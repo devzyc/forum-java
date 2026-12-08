@@ -56,6 +56,7 @@ public class CommentTransfer {
                     .commentator(buildCommentator(userMap, comment.getUserId()))
                     .respondent(respondent)
                     .replyId(isReply ? comment.getReplyId() : null)
+                    .commentLikeCount(comment.getCommentLikeCount())
                     .build();
         }).collect(Collectors.toList());
     }
@@ -79,6 +80,7 @@ public class CommentTransfer {
                 .commentator(buildCommentator(userMap, comment.getUserId()))
                 .respondent(ObjectUtils.isEmpty(respondent) ? null : buildCommentator(userMap, respondent.getId()))
                 .replyId(comment.getReplyId())
+                .commentLikeCount(comment.getCommentLikeCount())
                 .build();
     }
 

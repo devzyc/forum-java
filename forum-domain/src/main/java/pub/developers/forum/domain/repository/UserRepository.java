@@ -37,4 +37,14 @@ public interface UserRepository {
     void cancelFollow(Long followId);
 
     PageResult<User> pageActive(PageRequest pageRequest);
+
+    /**
+     * 用户发表的评论累计获赞数 +1（评论被点赞时记到评论作者名下）
+     */
+    void increaseCommentLikeCount(Long userId);
+
+    /**
+     * 用户发表的评论累计获赞数 -1（不小于 0）
+     */
+    void decreaseCommentLikeCount(Long userId);
 }

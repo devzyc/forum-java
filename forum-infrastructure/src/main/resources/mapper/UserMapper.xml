@@ -18,11 +18,12 @@
         <result column="email" property="email"/>
         <result column="password" property="password"/>
         <result column="signature" property="signature"/>
+        <result column="comment_like_count" property="commentLikeCount"/>
         <result column="ext" property="ext"/>
         <result column="last_login_time" property="lastLoginTime" />
     </resultMap>
 
-    <sql id="allColumn">id, is_delete, create_at, update_at, role, state, source, nickname, sex, avatar, email, password, signature, ext, last_login_time</sql>
+    <sql id="allColumn">id, is_delete, create_at, update_at, role, state, source, nickname, sex, avatar, email, password, signature, comment_like_count, ext, last_login_time</sql>
 
     <sql id="tableName">forum_user</sql>
 
@@ -115,5 +116,18 @@
         <include refid="where_clause_do"/>
         ORDER BY create_at DESC
     </select>
+
+    <update id="increaseCommentLikeCount">
+        update <include refid="tableName"/>
+        set comment_like_count = comment_like_count + 1
+        where id = #{id}
+    </update>
+
+    <update id="decreaseCommentLikeCount">
+        update <include refid="tableName"/>
+        set comment_like_count = comment_like_count - 1
+        where id = #{id}
+        and comment_like_count > 0
+    </update>
 
 </mapper>

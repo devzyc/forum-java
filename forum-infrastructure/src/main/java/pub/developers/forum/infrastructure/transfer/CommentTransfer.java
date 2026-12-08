@@ -46,6 +46,7 @@ public class CommentTransfer {
                 .replyId(commentDO.getReplyId())
                 .replyReplyId(commentDO.getReplyReplyId())
                 .userId(commentDO.getUserId())
+                .commentLikeCount(commentDO.getCommentLikeCount())
                 .build();
         comment.setId(commentDO.getId());
         comment.setCreateAt(commentDO.getCreateAt());

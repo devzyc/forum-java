@@ -159,6 +159,16 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
+    public void increaseCommentLikeCount(Long userId) {
+        userDAO.increaseCommentLikeCount(userId);
+    }
+
+    @Override
+    public void decreaseCommentLikeCount(Long userId) {
+        userDAO.decreaseCommentLikeCount(userId);
+    }
+
+    @Override
     public PageResult<User> page(PageRequest<User> pageRequest) {
         PageHelper.startPage(pageRequest.getPageNo(), pageRequest.getPageSize());
 

@@ -14,6 +14,7 @@ import pub.developers.forum.domain.repository.LikeRepository;
 import pub.developers.forum.domain.repository.PostsRepository;
 
 import javax.annotation.Resource;
+import java.util.Objects;
 
 /**
  * @author Qiangqiang.Bian
@@ -31,19 +32,23 @@ public class LikeManager {
 
     @IsLogin
     public Long like(Long postsId) {
-        Like like = likeRepository.get(postsId, LoginUserContext.getUser().getId());
-        CheckUtil.isNotEmpty(like, ErrorCodeEn.REPEAT_OPERATION);
+        Long userId = LoginUserContext.getUser().getId();
 
         BasePosts basePosts = postsRepository.get(postsId);
         CheckUtil.isEmpty(basePosts, ErrorCodeEn.POSTS_NOT_EXIST);
+        // 禁止自赞：文章作者本人不能给自己的文章点赞
+        CheckUtil.isTrue(Objects.equals(basePosts.getAuthorId(), userId), ErrorCodeEn.POSTS_SELF_LIKE_NOT_ALLOWED);
+
+        Like like = likeRepository.get(postsId, userId);
+        CheckUtil.isNotEmpty(like, ErrorCodeEn.REPEAT_OPERATION);
 
         likeRepository.save(Like.builder()
                 .postsId(postsId)
-                .userId(LoginUserContext.getUser().getId())
+                .userId(userId)
                 .build());
         postsRepository.increaseLikeCount(postsId, basePosts.getUpdateAt());
 
-        EventBus.emit(EventBus.Topic.LIKE_CREATE, Pair.build(LoginUserContext.getUser().getId(), postsId));
+        EventBus.emit(EventBus.Topic.LIKE_CREATE, Pair.build(userId, postsId));
 
         return basePosts.getLikeCount() + 1;
     }
@@ -90,7 +95,10 @@ public class LikeManager {
                     .build();
         }
 
-        // 未点赞 → 点赞：插记录、加计数、发通知事件
+        // 未点赞 → 点赞：先拦自赞，再插记录、加计数、发通知事件
+        // 取消点赞分支不拦：存量自赞记录必须允许取消
+        CheckUtil.isTrue(Objects.equals(basePosts.getAuthorId(), userId), ErrorCodeEn.POSTS_SELF_LIKE_NOT_ALLOWED);
+
         likeRepository.save(Like.builder()
                 .postsId(postsId)
                 .userId(userId)

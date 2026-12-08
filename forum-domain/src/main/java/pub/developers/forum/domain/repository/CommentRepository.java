@@ -28,4 +28,14 @@ public interface CommentRepository {
     void deleteByPostsId(Long postsId);
 
     List<Comment> queryInIds(Set<Long> ids);
+
+    /**
+     * 评论被点赞数 +1；评论不存在或已删除时返回 false
+     */
+    boolean increaseCommentLikeCount(Long commentId);
+
+    /**
+     * 评论被点赞数 -1（不小于 0）；评论不存在或已删除时返回 false
+     */
+    boolean decreaseCommentLikeCount(Long commentId);
 }

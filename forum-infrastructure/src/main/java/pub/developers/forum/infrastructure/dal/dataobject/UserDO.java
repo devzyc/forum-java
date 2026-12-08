@@ -64,6 +64,11 @@ public class UserDO extends BaseDO {
     private String signature;
 
     /**
+     * 发表的评论累计获赞数
+     */
+    private Long commentLikeCount;
+
+    /**
      * 扩展信息
      */
     private String ext;

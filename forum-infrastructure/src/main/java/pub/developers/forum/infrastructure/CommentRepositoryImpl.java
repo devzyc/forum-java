@@ -90,4 +90,14 @@ public class CommentRepositoryImpl implements CommentRepository {
         List<CommentDO> commentDOS = commentDAO.queryInIds(ids);
         return CommentTransfer.toComments(commentDOS);
     }
+
+    @Override
+    public boolean increaseCommentLikeCount(Long commentId) {
+        return commentDAO.increaseCommentLikeCount(commentId) > 0;
+    }
+
+    @Override
+    public boolean decreaseCommentLikeCount(Long commentId) {
+        return commentDAO.decreaseCommentLikeCount(commentId) > 0;
+    }
 }

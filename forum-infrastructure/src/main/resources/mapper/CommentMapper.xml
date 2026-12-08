@@ -14,6 +14,7 @@
         <result column="reply_reply_id" property="replyReplyId" jdbcType="BIGINT" />
         <result column="posts_id" property="postsId" jdbcType="BIGINT" />
         <result column="content" property="content" jdbcType="VARCHAR" />
+        <result column="comment_like_count" property="commentLikeCount" jdbcType="BIGINT" />
     </resultMap>
 
     <sql id="table">forum_comment</sql>
@@ -79,6 +80,9 @@
             <if test="content != null" >
                 AND content = #{content,jdbcType=VARCHAR}
             </if>
+            <if test="commentLikeCount != null" >
+                AND comment_like_count = #{commentLikeCount,jdbcType=BIGINT}
+            </if>
         </trim>
     </sql>
 
@@ -91,7 +95,8 @@
         reply_id ,
         reply_reply_id ,
         posts_id ,
-        content
+        content ,
+        comment_like_count
     </sql>
 
     <select id="findByPrimaryKey" resultMap="BaseResultMap">
@@ -205,4 +210,19 @@
         </foreach>
         and is_delete = 0
     </select>
+
+    <update id="increaseCommentLikeCount">
+        UPDATE <include refid="table"/>
+        SET comment_like_count = comment_like_count + 1
+        WHERE id = #{id,jdbcType=BIGINT}
+        AND is_delete = 0
+    </update>
+
+    <update id="decreaseCommentLikeCount">
+        UPDATE <include refid="table"/>
+        SET comment_like_count = comment_like_count - 1
+        WHERE id = #{id,jdbcType=BIGINT}
+        AND is_delete = 0
+        AND comment_like_count > 0
+    </update>
 </mapper>

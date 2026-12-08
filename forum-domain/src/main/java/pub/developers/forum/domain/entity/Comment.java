@@ -41,4 +41,9 @@ public class Comment extends BaseEntity {
      */
     private String content;
 
+    /**
+     * 评论被点赞数
+     */
+    private Long commentLikeCount;
+
 }

@@ -28,6 +28,7 @@ CREATE TABLE `forum_comment` (
   `reply_reply_id` bigint(11) DEFAULT NULL COMMENT '二次被评论ID',
   `posts_id` bigint(11) NOT NULL COMMENT '帖子ID',
   `content` longtext NOT NULL COMMENT '内容',
+  `comment_like_count` bigint(11) NOT NULL DEFAULT '0' COMMENT '评论被点赞数',
   `is_delete` tinyint(1) unsigned NOT NULL DEFAULT '0' COMMENT '删除标识（0:未删除、1:已删除）',
   `create_at` datetime NOT NULL COMMENT '记录创建时间',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '记录修改时间',
@@ -35,6 +36,22 @@ CREATE TABLE `forum_comment` (
   KEY `idx_uid_pid` (`user_id`,`posts_id`),
   KEY `idx_postsid` (`posts_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='帖子评论表';
+
+-- ----------------------------
+-- Table structure for forum_comment_like
+-- ----------------------------
+DROP TABLE IF EXISTS `forum_comment_like`;
+CREATE TABLE `forum_comment_like` (
+  `id` bigint(11) NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `comment_id` bigint(11) NOT NULL COMMENT '被点赞的评论ID',
+  `user_id` bigint(11) NOT NULL COMMENT '点赞人ID',
+  `is_delete` tinyint(1) unsigned NOT NULL DEFAULT '0' COMMENT '删除标识（0:未删除、1:已删除）',
+  `create_at` datetime NOT NULL COMMENT '记录创建时间',
+  `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '记录修改时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_comment_user` (`comment_id`,`user_id`),
+  KEY `idx_user` (`user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='评论点赞表';
 
 -- ----------------------------
 -- Table structure for forum_message
@@ -169,6 +186,7 @@ CREATE TABLE `forum_user` (
   `sex` varchar(32) NOT NULL COMMENT '性别',
   `avatar` varchar(256) NOT NULL DEFAULT '' COMMENT '头像',
   `signature` varchar(1024) NOT NULL DEFAULT '' COMMENT '个人简介',
+  `comment_like_count` bigint(11) NOT NULL DEFAULT '0' COMMENT '发表的评论累计获赞数',
   `last_login_time` datetime NOT NULL COMMENT '最后登录时间',
   `is_delete` tinyint(2) unsigned NOT NULL DEFAULT '0' COMMENT '删除标识（0:未删除、1:已删除）',
   `create_at` datetime NOT NULL COMMENT '记录创建时间',

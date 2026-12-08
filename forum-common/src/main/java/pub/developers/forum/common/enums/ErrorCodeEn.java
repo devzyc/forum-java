@@ -43,10 +43,14 @@ public enum ErrorCodeEn {
     CONTENT_TYPE_NOT_EXIST(7995, "不存在的内容类型"),
     POSTS_SAVE_FAIL(7994, "帖子保存失败"),
     POSTS_NOT_EXIST(7993, "帖子不存在"),
+    // 自赞拦截：作者本人对自己的文章点赞，前端据此提示"不能给自己点赞"
+    POSTS_SELF_LIKE_NOT_ALLOWED(7984, "不能给自己的文章点赞"),
 
     COMMENT_NOT_EXIST(1504, "评论不存在"),
     COMMENT_POSTS_NOT_EXIST(1504, "评论帖子不存在"),
     COMMENT_CONTENT_TOO_LONG(1505, "评论内容过长，最多 1000 字"),
+    // 自赞拦截：评论作者本人对自己的评论条目点赞，前端据此提示"不能给自己点赞"
+    COMMENT_SELF_LIKE_NOT_ALLOWED(7983, "不能给自己的评论点赞"),
 
     TAG_NOT_MATCH_DOMAIN(7997, "所选标签与当前领域不匹配"),
     TAG_IS_EXIST(7989, "标签已存在"),

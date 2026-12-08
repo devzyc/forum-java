@@ -80,6 +80,7 @@ public class UserTransfer {
                 .role(UserRoleEn.getEntity(userDO.getRole()))
                 .sex(UserSexEn.getEntity(userDO.getSex()))
                 .signature(userDO.getSignature())
+                .commentLikeCount(userDO.getCommentLikeCount())
                 .lastLoginTime(userDO.getLastLoginTime())
                 .build();
 

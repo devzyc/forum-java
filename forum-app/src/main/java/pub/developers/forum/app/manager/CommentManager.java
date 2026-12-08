@@ -18,6 +18,7 @@ import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.BasePosts;
 import pub.developers.forum.domain.entity.Comment;
 import pub.developers.forum.domain.entity.User;
+import pub.developers.forum.domain.repository.CommentLikeRepository;
 import pub.developers.forum.domain.repository.CommentRepository;
 import pub.developers.forum.domain.repository.PostsRepository;
 import pub.developers.forum.domain.repository.UserRepository;
@@ -46,6 +47,9 @@ public class CommentManager {
 
     @Resource
     private CommentRepository commentRepository;
+
+    @Resource
+    private CommentLikeRepository commentLikeRepository;
 
     @Resource
     private PostsRepository postsRepository;
@@ -91,7 +95,11 @@ public class CommentManager {
         EventBus.emit(EventBus.Topic.COMMENT_CREATE, msg);
 
         // 返回新评论完整条目（与列表接口列表项同款结构，含归并后的 replyId），供前端本地追加渲染、免重拉全量列表
-        return CommentTransfer.toCommentResponse(comment, LoginUserContext.getUser(), respondent);
+        CommentPageResponse response = CommentTransfer.toCommentResponse(comment, LoginUserContext.getUser(), respondent);
+        // 新建评论尚无任何点赞，计数与点赞态固定给初值，避免出参为 null
+        response.setCommentLikeCount(0L);
+        response.setIsCommentLiked(Boolean.FALSE);
+        return response;
     }
 
     /**
@@ -132,6 +140,11 @@ public class CommentManager {
 
         // 转换保序（与一楼查询的 create_at desc 顺序一一对应），不能走 Map 收集，否则排序丢失
         List<CommentPageResponse> responses = CommentTransfer.toCommentPageResponses(firstFloorComments, users, false);
+
+        // 评论点赞态回填：一楼与回复预览同口径，各自一次批量查库
+        fillCommentLikeState(responses);
+        fillCommentLikeState(previewResponses);
+
         for (int i = 0; i < responses.size(); i++) {
             CommentPageResponse response = responses.get(i);
             Long floorId = firstFloorComments.get(i).getId();
@@ -174,6 +187,30 @@ public class CommentManager {
         List<CommentPageResponse> responses = CommentTransfer.toCommentPageResponses(replies, users, true, targets);
         responses.forEach(response -> response.setReplies(new ArrayList<>()));
 
+        fillCommentLikeState(responses);
+
         return ScrollPageResponseModel.build(responses, replies.size() >= limit);
+    }
+
+    /**
+     * 回填评论条目的点赞态：登录用户一次批量查库，游客/脏 token 恒 false 不查库
+     * commentLikeCount 已随实体转换带出，此处只补 isCommentLiked
+     */
+    private void fillCommentLikeState(List<CommentPageResponse> responses) {
+        if (ObjectUtils.isEmpty(responses)) {
+            return;
+        }
+
+        User loginUser = LoginUserContext.getUser();
+        if (ObjectUtils.isEmpty(loginUser)) {
+            responses.forEach(response -> response.setIsCommentLiked(Boolean.FALSE));
+            return;
+        }
+
+        Set<Long> commentIds = responses.stream()
+                .map(CommentPageResponse::getId)
+                .collect(Collectors.toSet());
+        Set<Long> likedCommentIds = commentLikeRepository.getLikedCommentIds(loginUser.getId(), commentIds);
+        responses.forEach(response -> response.setIsCommentLiked(likedCommentIds.contains(response.getId())));
     }
 }

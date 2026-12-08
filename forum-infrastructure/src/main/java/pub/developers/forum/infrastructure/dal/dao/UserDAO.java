@@ -26,4 +26,14 @@ public interface UserDAO {
     List<UserDO> queryOrderLastLoginTime();
 
     List<UserDO> query(UserDO userDO);
+
+    /**
+     * 用户发表的评论累计获赞数 +1
+     */
+    void increaseCommentLikeCount(@Param("id") Long id);
+
+    /**
+     * 用户发表的评论累计获赞数 -1（不小于 0）
+     */
+    void decreaseCommentLikeCount(@Param("id") Long id);
 }

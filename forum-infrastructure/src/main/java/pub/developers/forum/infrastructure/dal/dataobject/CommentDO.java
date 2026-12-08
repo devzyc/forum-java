@@ -31,4 +31,7 @@ public class CommentDO extends BaseDO {
     /**内容*/
     private String content;
 
+    /**评论被点赞数*/
+    private Long commentLikeCount;
+
 }

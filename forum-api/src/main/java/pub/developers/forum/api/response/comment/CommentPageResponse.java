@@ -41,6 +41,12 @@ public class CommentPageResponse implements Serializable {
      * replies 截断预览时前端据此展示“查看全部回复”入口并跳转回复分页子接口*/
     private Long replyCount;
 
+    /**该评论条目被点赞数（一级评论与二级回复同口径；与文章点赞数 likeCount 无关）*/
+    private Long commentLikeCount;
+
+    /**当前登录用户是否已对该评论条目点赞（游客固定 false）*/
+    private Boolean isCommentLiked;
+
     @Data
     @Builder
     @AllArgsConstructor

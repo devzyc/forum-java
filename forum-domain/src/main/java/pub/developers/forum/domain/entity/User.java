@@ -67,6 +67,11 @@ public class User extends BaseEntity {
     private String signature;
 
     /**
+     * 发表的评论累计获赞数（别人对其评论条目的点赞总数，与文章获赞无关）
+     */
+    private Long commentLikeCount;
+
+    /**
      * 最后登录时间
      */
     private Date lastLoginTime;

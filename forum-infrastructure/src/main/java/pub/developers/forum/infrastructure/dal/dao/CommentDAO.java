@@ -30,4 +30,14 @@ public interface CommentDAO {
     void deleteByPostsId(@Param("postsId") Long id);
 
     List<CommentDO> queryInIds(@Param("ids") Set<Long> ids);
+
+    /**
+     * 评论被点赞数 +1，仅未删除的评论生效，返回受影响行数
+     */
+    int increaseCommentLikeCount(@Param("id") Long id);
+
+    /**
+     * 评论被点赞数 -1（不小于 0），仅未删除的评论生效，返回受影响行数
+     */
+    int decreaseCommentLikeCount(@Param("id") Long id);
 }
