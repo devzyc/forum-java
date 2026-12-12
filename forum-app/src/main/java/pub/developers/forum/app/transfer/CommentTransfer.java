@@ -3,8 +3,10 @@ package pub.developers.forum.app.transfer;
 import org.springframework.util.ObjectUtils;
 import pub.developers.forum.api.request.comment.CommentCreateRequest;
 import pub.developers.forum.api.response.comment.CommentPageResponse;
+import pub.developers.forum.api.response.comment.UserCommentPageResponse;
 import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.Comment;
+import pub.developers.forum.domain.entity.Posts;
 import pub.developers.forum.domain.entity.User;
 
 import java.util.HashMap;
@@ -84,6 +86,48 @@ public class CommentTransfer {
                 .build();
     }
 
+    /**
+     * 用户评论列表条目组装：被回复目标与帖子摘要由调用方批量补查后以 Map 传入，
+     * respondent 楼中楼取 replyReplyId 作者、直接回一楼取楼主，与前端展示语义一致；
+     * 匹配不到的帖子摘要（已删除）置 null，用户脏数据同 buildCommentator 口径返回 null
+     */
+    public static List<UserCommentPageResponse> toUserCommentPageResponses(List<Comment> comments,
+                                                                          Map<Long, User> userMap,
+                                                                          Map<Long, Comment> targetMap,
+                                                                          Map<Long, Posts> postsMap) {
+        return SafesUtil.ofList(comments).stream().map(comment -> {
+            Long targetId = ObjectUtils.isEmpty(comment.getReplyReplyId())
+                    ? comment.getReplyId()
+                    : comment.getReplyReplyId();
+            Comment target = ObjectUtils.isEmpty(targetId) ? null : targetMap.get(targetId);
+
+            Posts posts = postsMap.get(comment.getPostsId());
+            UserCommentPageResponse.PostsSummary postsSummary = null;
+            if (!ObjectUtils.isEmpty(posts)) {
+                User postsAuthor = posts.getAuthor();
+                postsSummary = UserCommentPageResponse.PostsSummary.builder()
+                        .id(posts.getId())
+                        .title(posts.getTitle())
+                        .headImg(posts.getHeadImg())
+                        .authorId(posts.getAuthorId())
+                        .authorNickname(ObjectUtils.isEmpty(postsAuthor) ? null : postsAuthor.getNickname())
+                        .authorAvatar(ObjectUtils.isEmpty(postsAuthor) ? null : postsAuthor.getAvatar())
+                        .build();
+            }
+
+            return UserCommentPageResponse.builder()
+                    .id(comment.getId())
+                    .createAt(comment.getCreateAt())
+                    .content(comment.getContent())
+                    .replyId(comment.getReplyId())
+                    .commentator(buildUserCommentator(userMap, comment.getUserId()))
+                    .respondent(ObjectUtils.isEmpty(target) ? null : buildUserCommentator(userMap, target.getUserId()))
+                    .posts(postsSummary)
+                    .commentLikeCount(comment.getCommentLikeCount())
+                    .build();
+        }).collect(Collectors.toList());
+    }
+
     private static Map<Long, User> toUserMap(List<User> users) {
         Map<Long, User> userMap = new HashMap<>();
         SafesUtil.ofList(users).forEach(user -> userMap.put(user.getId(), user));
@@ -100,6 +144,22 @@ public class CommentTransfer {
         }
 
         return CommentPageResponse.Commentator.builder()
+                .id(user.getId())
+                .nickname(user.getNickname())
+                .avatar(user.getAvatar())
+                .build();
+    }
+
+    /**
+     * 用户评论列表条目专用（UserCommentPageResponse.Commentator），口径与 buildCommentator 完全一致
+     */
+    private static UserCommentPageResponse.Commentator buildUserCommentator(Map<Long, User> userMap, Long uid) {
+        User user = userMap.get(uid);
+        if (ObjectUtils.isEmpty(user)) {
+            return null;
+        }
+
+        return UserCommentPageResponse.Commentator.builder()
                 .id(user.getId())
                 .nickname(user.getNickname())
                 .avatar(user.getAvatar())

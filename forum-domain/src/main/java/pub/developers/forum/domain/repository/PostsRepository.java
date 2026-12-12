@@ -1,6 +1,7 @@
 package pub.developers.forum.domain.repository;
 
 import pub.developers.forum.domain.entity.BasePosts;
+import pub.developers.forum.domain.entity.Posts;
 
 import java.util.Date;
 import java.util.List;
@@ -16,6 +17,11 @@ public interface PostsRepository {
     BasePosts get(Long id);
 
     List<BasePosts> queryInIds(Set<Long> postsIds);
+
+    /**
+     * 批量查帖子全量实体（含 headImg 封面与作者信息），帖子不存在时不出现在结果里
+     */
+    List<Posts> queryPostsInIds(Set<Long> postsIds);
 
     List<Long> getAllIdByAuthorId(Long authorId);
 

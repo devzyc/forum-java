@@ -195,6 +195,15 @@
         order by create_at asc, id asc
     </select>
 
+    <!-- 用户评论列表接口数据源：含一级评论与回复，排序键（create_at + id 兜底）倒序 -->
+    <select id="queryByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM <include refid="table"/>
+        WHERE user_id = #{userId,jdbcType=BIGINT}
+        and is_delete = 0
+        order by create_at desc, id desc
+    </select>
+
     <select id="countByReplyId" resultType="java.lang.Long">
         SELECT COUNT(*)
         FROM <include refid="table"/>

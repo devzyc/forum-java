@@ -28,6 +28,11 @@ public interface CommentDAO {
 
     List<CommentDO> queryByReplyId(@Param("replyId") Long replyId);
 
+    /**
+     * 指定用户名下全部评论（含一级评论与回复），create_at 倒序，仅未删除
+     */
+    List<CommentDO> queryByUserId(@Param("userId") Long userId);
+
     void deleteByPostsId(@Param("postsId") Long id);
 
     List<CommentDO> queryInIds(@Param("ids") Set<Long> ids);

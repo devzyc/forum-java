@@ -26,6 +26,11 @@ public interface CommentRepository {
 
     PageResult<Comment> pageRepliesByOffset(Integer offset, Integer limit, Long replyId);
 
+    /**
+     * 指定用户名下全部评论（含一级评论与回复）滚动分页（offset + limit），不做 count 查询，create_at 倒序
+     */
+    PageResult<Comment> pageByUserId(Integer offset, Integer limit, Long userId);
+
     void deleteByPostsId(Long postsId);
 
     List<Comment> queryInIds(Set<Long> ids);

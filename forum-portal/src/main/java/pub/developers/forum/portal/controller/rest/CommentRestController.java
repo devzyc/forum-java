@@ -13,6 +13,7 @@ import pub.developers.forum.api.request.comment.CommentCreateRequest;
 import pub.developers.forum.api.request.comment.CommentScrollPageRequest;
 import pub.developers.forum.api.response.comment.CommentAnchorContextResponse;
 import pub.developers.forum.api.response.comment.CommentPageResponse;
+import pub.developers.forum.api.response.comment.UserCommentPageResponse;
 import pub.developers.forum.api.service.CommentApiService;
 
 import javax.annotation.Resource;
@@ -63,6 +64,19 @@ public class CommentRestController {
             @RequestParam(required = false) Integer offset,
             @RequestParam(required = false) Integer limit) {
         return commentApiService.context(commentId, postsId, new CommentScrollPageRequest(offset, limit));
+    }
+
+    /**
+     * 分页查询指定用户的评论列表（含一级评论与回复，offset + limit 滚动分页，create_at 倒序）
+     * 每条目随带所属帖子摘要 posts（标题/封面/作者，帖子已删除时为 null）与被回复人 respondent（仅回复条目有值，一级评论为 null）
+     * 用户不存在返回 USER_NOT_EXIST；数据拉空返回空列表 + hasMore=false 不报错
+     */
+    @GetMapping("/user/{userId}")
+    public ResultModel<ScrollPageResponseModel<UserCommentPageResponse>> pageByUser(
+            @PathVariable("userId") Long userId,
+            @RequestParam(required = false) Integer offset,
+            @RequestParam(required = false) Integer limit) {
+        return commentApiService.pageByUser(userId, new CommentScrollPageRequest(offset, limit));
     }
 
 }

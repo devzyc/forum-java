@@ -82,6 +82,21 @@ public class CommentRepositoryImpl implements CommentRepository {
     }
 
     @Override
+    public PageResult<Comment> pageByUserId(Integer offset, Integer limit, Long userId) {
+        // count = false：滚动分页不依赖 total，跳过 count 查询，避免深分页额外开销
+        PageHelper.offsetPage(offset, limit, false);
+
+        List<CommentDO> commentDOS = commentDAO.queryByUserId(userId);
+        if (ObjectUtils.isEmpty(commentDOS)) {
+            return PageResult.build(0L, 0, new ArrayList<>());
+        }
+
+        List<Comment> comments = CommentTransfer.toComments(commentDOS);
+
+        return PageResult.build((long) comments.size(), comments.size(), comments);
+    }
+
+    @Override
     public void deleteByPostsId(Long postsId) {
         commentDAO.deleteByPostsId(postsId);
     }

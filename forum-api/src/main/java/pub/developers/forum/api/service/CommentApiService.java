@@ -6,6 +6,7 @@ import pub.developers.forum.api.request.comment.CommentCreateRequest;
 import pub.developers.forum.api.request.comment.CommentScrollPageRequest;
 import pub.developers.forum.api.response.comment.CommentAnchorContextResponse;
 import pub.developers.forum.api.response.comment.CommentPageResponse;
+import pub.developers.forum.api.response.comment.UserCommentPageResponse;
 
 /**
  * @author Qiangqiang.Bian
@@ -36,5 +37,11 @@ public interface CommentApiService {
      * postsId 建议携带用于归属校验，不匹配返回 COMMENT_POSTS_NOT_EXIST；目标已删除/不存在统一返回 COMMENT_NOT_EXIST
      */
     ResultModel<CommentAnchorContextResponse> context(Long commentId, Long postsId, CommentScrollPageRequest request);
+
+    /**
+     * 分页查询指定用户名下的全部评论（含一级评论与回复，offset + limit 滚动分页，create_at 倒序）
+     * 每条目随带所属帖子摘要 posts 与被回复人 respondent（仅回复条目有值，一级评论为 null）
+     */
+    ResultModel<ScrollPageResponseModel<UserCommentPageResponse>> pageByUser(Long userId, CommentScrollPageRequest request);
 
 }

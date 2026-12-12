@@ -7,6 +7,7 @@ import pub.developers.forum.api.model.ScrollPageResponseModel;
 import pub.developers.forum.api.request.comment.CommentCreateRequest;
 import pub.developers.forum.api.response.comment.CommentAnchorContextResponse;
 import pub.developers.forum.api.response.comment.CommentPageResponse;
+import pub.developers.forum.api.response.comment.UserCommentPageResponse;
 import pub.developers.forum.app.support.IsLogin;
 import pub.developers.forum.app.support.LoginUserContext;
 import pub.developers.forum.app.support.Pair;
@@ -18,6 +19,7 @@ import pub.developers.forum.common.support.EventBus;
 import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.BasePosts;
 import pub.developers.forum.domain.entity.Comment;
+import pub.developers.forum.domain.entity.Posts;
 import pub.developers.forum.domain.entity.User;
 import pub.developers.forum.domain.repository.CommentLikeRepository;
 import pub.developers.forum.domain.repository.CommentRepository;
@@ -178,6 +180,54 @@ public class CommentManager {
     }
 
     /**
+     * 分页查询指定用户名下的全部评论（含一级评论与回复，offset + limit 滚动分页，create_at 倒序）
+     * 每条目随带所属帖子摘要 posts 与被回复人 respondent（仅回复条目有值）；
+     * 数据拉空直接返回空列表不报错，并发新增导致的条目重复由前端按 id 去重
+     */
+    public ScrollPageResponseModel<UserCommentPageResponse> pageByUser(Long userId, Integer offset, Integer limit) {
+        CheckUtil.isEmpty(userRepository.get(userId), ErrorCodeEn.USER_NOT_EXIST);
+
+        PageResult<Comment> pageResult = commentRepository.pageByUserId(offset, limit, userId);
+
+        List<Comment> comments = SafesUtil.ofList(pageResult.getList());
+        if (comments.isEmpty()) {
+            return ScrollPageResponseModel.build(new ArrayList<>(), Boolean.FALSE);
+        }
+
+        // 本次返回条数达到 limit 视为后面可能还有数据，已到末尾则为 false
+        Boolean hasMore = comments.size() >= limit;
+
+        // 被回复目标补查：楼中楼取 replyReplyId、直接回一楼取 replyId，与前端展示语义一致
+        Set<Long> targetIds = comments.stream()
+                .map(comment -> ObjectUtils.isEmpty(comment.getReplyReplyId())
+                        ? comment.getReplyId()
+                        : comment.getReplyReplyId())
+                .filter(targetId -> !ObjectUtils.isEmpty(targetId))
+                .collect(Collectors.toSet());
+        Map<Long, Comment> targetMap = targetIds.isEmpty() ? new HashMap<>() :
+                SafesUtil.ofList(commentRepository.queryInIds(targetIds)).stream()
+                        .collect(Collectors.toMap(Comment::getId, target -> target, (a, b) -> a));
+
+        // 评论人 + 被回复人用户信息一次批量查库
+        Set<Long> userIds = new HashSet<>();
+        comments.forEach(comment -> userIds.add(comment.getUserId()));
+        targetMap.values().forEach(target -> userIds.add(target.getUserId()));
+        Map<Long, User> userMap = SafesUtil.ofList(userRepository.queryByIds(new ArrayList<>(userIds))).stream()
+                .collect(Collectors.toMap(User::getId, user -> user, (a, b) -> a));
+
+        // 所属帖子摘要补查（含封面与作者信息），已删除的帖子不出现在结果里，条目内 posts 置 null
+        Set<Long> postsIds = comments.stream().map(Comment::getPostsId).collect(Collectors.toSet());
+        Map<Long, Posts> postsMap = SafesUtil.ofList(postsRepository.queryPostsInIds(postsIds)).stream()
+                .collect(Collectors.toMap(Posts::getId, posts -> posts, (a, b) -> a));
+
+        List<UserCommentPageResponse> responses = CommentTransfer.toUserCommentPageResponses(comments, userMap, targetMap, postsMap);
+
+        fillUserCommentLikeState(responses);
+
+        return ScrollPageResponseModel.build(responses, hasMore);
+    }
+
+    /**
      * 查询某条评论的锚定上下文：目标是一级楼时锚定条目即它自己，无二级楼分页段；
      * 目标是二级楼时返回所属一楼全貌 + 该楼二级楼从最早一条到目标为止的时间正序分页段，
      * 分页查询与 pageReplies 走同一条 DAO 查询，排序口径天然一致，前端两段可直接拼接无需去重
@@ -280,6 +330,27 @@ public class CommentManager {
 
         Set<Long> commentIds = responses.stream()
                 .map(CommentPageResponse::getId)
+                .collect(Collectors.toSet());
+        Set<Long> likedCommentIds = commentLikeRepository.getLikedCommentIds(loginUser.getId(), commentIds);
+        responses.forEach(response -> response.setIsCommentLiked(likedCommentIds.contains(response.getId())));
+    }
+
+    /**
+     * 回填用户评论列表条目的点赞态：口径与 fillCommentLikeState 完全一致，仅出参类型不同
+     */
+    private void fillUserCommentLikeState(List<UserCommentPageResponse> responses) {
+        if (ObjectUtils.isEmpty(responses)) {
+            return;
+        }
+
+        User loginUser = LoginUserContext.getUser();
+        if (ObjectUtils.isEmpty(loginUser)) {
+            responses.forEach(response -> response.setIsCommentLiked(Boolean.FALSE));
+            return;
+        }
+
+        Set<Long> commentIds = responses.stream()
+                .map(UserCommentPageResponse::getId)
                 .collect(Collectors.toSet());
         Set<Long> likedCommentIds = commentLikeRepository.getLikedCommentIds(loginUser.getId(), commentIds);
         responses.forEach(response -> response.setIsCommentLiked(likedCommentIds.contains(response.getId())));
