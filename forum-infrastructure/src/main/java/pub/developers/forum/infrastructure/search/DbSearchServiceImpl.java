@@ -1,12 +1,10 @@
 package pub.developers.forum.infrastructure.search;
 
 import com.github.pagehelper.PageHelper;
-import com.github.pagehelper.PageInfo;
 import org.springframework.stereotype.Component;
-import org.springframework.util.ObjectUtils;
 import pub.developers.forum.common.enums.SearchTypeEn;
-import pub.developers.forum.common.model.PageRequest;
 import pub.developers.forum.common.model.PageResult;
+import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.Posts;
 import pub.developers.forum.domain.entity.Search;
 import pub.developers.forum.domain.service.SearchService;
@@ -32,24 +30,19 @@ public class DbSearchServiceImpl extends AbstractPostsRepository implements Sear
     private SearchDAO searchDAO;
 
     @Override
-    public PageResult<Posts> pagePosts(PageRequest<String> pageRequest) {
-        PageHelper.startPage(pageRequest.getPageNo(), pageRequest.getPageSize());
+    public PageResult<Posts> pagePostsByOffset(Integer offset, Integer limit, String keyword) {
+        // count = false：滚动分页不依赖 total，跳过 count 查询，避免深分页额外开销
+        PageHelper.offsetPage(offset, limit, false);
         List<SearchDO> searchDOS = searchDAO.query(SearchDO.builder()
-                .content(pageRequest.getFilter())
-                .title(pageRequest.getFilter())
+                .content(keyword)
+                .title(keyword)
                 .type(SearchTypeEn.POSTS.getValue())
                 .build());
 
-        PageInfo<SearchDO> pageInfo = new PageInfo<>(searchDOS);
-
-        if (ObjectUtils.isEmpty(searchDOS)) {
-            return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), new ArrayList<>());
-        }
-
         List<Long> postsIds = new ArrayList<>();
-        searchDOS.forEach(searchDO -> postsIds.add(searchDO.getEntityId()));
+        SafesUtil.ofList(searchDOS).forEach(searchDO -> postsIds.add(searchDO.getEntityId()));
 
-        return basePagePosts(postsIds, pageInfo, null);
+        return basePagePostsByOffset(postsIds, null);
     }
 
     @Override

@@ -4,6 +4,8 @@ import org.springframework.stereotype.Service;
 import pub.developers.forum.api.model.PageRequestModel;
 import pub.developers.forum.api.model.PageResponseModel;
 import pub.developers.forum.api.model.ResultModel;
+import pub.developers.forum.api.model.ScrollPageResponseModel;
+import pub.developers.forum.api.request.ScrollPageRequest;
 import pub.developers.forum.api.request.tag.TagPageRequest;
 import pub.developers.forum.api.response.tag.TagPageResponse;
 import pub.developers.forum.api.response.tag.TagQueryResponse;
@@ -52,17 +54,17 @@ public class TagApiServiceImpl implements TagApiService {
     }
 
     @Override
-    public ResultModel<PageResponseModel<PostsVO>> pagePosts(PageRequestModel<Long> pageRequestModel) {
-        PageRequestModelValidator.validator(pageRequestModel);
+    public ResultModel<ScrollPageResponseModel<PostsVO>> pagePosts(Long tagId, ScrollPageRequest request) {
+        CheckUtil.checkParamToast(tagId, "tagId");
 
-        return ResultModelUtil.success(tagManager.pagePosts(pageRequestModel));
+        return ResultModelUtil.success(tagManager.pagePosts(tagId, request));
     }
 
     @Override
-    public ResultModel<PageResponseModel<PostsVO>> pagePostsByTagIds(PageRequestModel<Set<Long>> pageRequestModel) {
-        PageRequestModelValidator.validator(pageRequestModel);
+    public ResultModel<ScrollPageResponseModel<PostsVO>> pagePostsByTagIds(Set<Long> tagIds, ScrollPageRequest request) {
+        CheckUtil.checkParamToast(tagIds, "tagIds");
 
-        return ResultModelUtil.success(tagManager.pagePostsByTagIds(pageRequestModel));
+        return ResultModelUtil.success(tagManager.pagePostsByTagIds(tagIds, request));
     }
 
     @Override

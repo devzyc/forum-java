@@ -3,6 +3,7 @@ package pub.developers.forum.infrastructure.dal.dao;
 import org.apache.ibatis.annotations.Param;
 import pub.developers.forum.infrastructure.dal.dataobject.CommentDO;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
@@ -30,6 +31,18 @@ public interface CommentDAO {
     void deleteByPostsId(@Param("postsId") Long id);
 
     List<CommentDO> queryInIds(@Param("ids") Set<Long> ids);
+
+    /**
+     * 指定一级楼下的二级楼总数（不含已删除）
+     */
+    Long countByReplyId(@Param("replyId") Long replyId);
+
+    /**
+     * 指定一级楼下排序键（创建时间 + id 兜底）严格早于目标评论的二级楼数量（不含已删除）
+     */
+    Long countRepliesBefore(@Param("replyId") Long replyId,
+                            @Param("targetId") Long targetId,
+                            @Param("targetCreateAt") Date targetCreateAt);
 
     /**
      * 评论被点赞数 +1，仅未删除的评论生效，返回受影响行数

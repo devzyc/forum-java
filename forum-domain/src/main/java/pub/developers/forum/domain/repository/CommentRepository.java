@@ -3,6 +3,7 @@ package pub.developers.forum.domain.repository;
 import pub.developers.forum.common.model.PageResult;
 import pub.developers.forum.domain.entity.Comment;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
@@ -28,6 +29,17 @@ public interface CommentRepository {
     void deleteByPostsId(Long postsId);
 
     List<Comment> queryInIds(Set<Long> ids);
+
+    /**
+     * 指定一级楼下的二级楼总数（不含已删除）
+     */
+    Long countByReplyId(Long replyId);
+
+    /**
+     * 指定一级楼下排序键（创建时间 + id 兜底）严格早于目标评论的二级楼数量，
+     * 即目标在该楼二级楼全序列中的序号（从 0 计），锚定上下文接口的 targetIndex 取值来源
+     */
+    Long countRepliesBefore(Long replyId, Long targetId, Date targetCreateAt);
 
     /**
      * 评论被点赞数 +1；评论不存在或已删除时返回 false

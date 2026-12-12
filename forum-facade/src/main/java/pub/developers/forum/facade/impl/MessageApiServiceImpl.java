@@ -1,17 +1,14 @@
 package pub.developers.forum.facade.impl;
 
-import com.alibaba.fastjson.JSON;
 import org.springframework.stereotype.Service;
-import pub.developers.forum.api.model.PageRequestModel;
-import pub.developers.forum.api.model.PageResponseModel;
 import pub.developers.forum.api.model.ResultModel;
-import pub.developers.forum.api.request.message.MessagePageRequest;
+import pub.developers.forum.api.model.ScrollPageResponseModel;
+import pub.developers.forum.api.request.message.MessageScrollPageRequest;
 import pub.developers.forum.api.response.message.MessagePageResponse;
 import pub.developers.forum.api.service.MessageApiService;
 import pub.developers.forum.app.manager.MessageManager;
 import pub.developers.forum.facade.support.ResultModelUtil;
 import pub.developers.forum.facade.validator.MessageValidator;
-import pub.developers.forum.facade.validator.PageRequestModelValidator;
 
 import javax.annotation.Resource;
 
@@ -27,12 +24,10 @@ public class MessageApiServiceImpl implements MessageApiService {
     private MessageManager messageManager;
 
     @Override
-    public ResultModel<PageResponseModel<MessagePageResponse>> page(PageRequestModel<MessagePageRequest> pageRequestModel) {
-        PageRequestModelValidator.validator(pageRequestModel);
-        pageRequestModel.setFilter(JSON.parseObject(JSON.toJSONString(pageRequestModel.getFilter()), MessagePageRequest.class));
-        MessageValidator.page(pageRequestModel.getFilter());
+    public ResultModel<ScrollPageResponseModel<MessagePageResponse>> page(MessageScrollPageRequest request) {
+        MessageValidator.page(request);
 
-        return ResultModelUtil.success(messageManager.page(pageRequestModel));
+        return ResultModelUtil.success(messageManager.page(request));
     }
 
     @Override

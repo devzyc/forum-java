@@ -1,7 +1,6 @@
 package pub.developers.forum.domain.repository;
 
 import pub.developers.forum.common.enums.MessageTypeEn;
-import pub.developers.forum.common.model.PageRequest;
 import pub.developers.forum.common.model.PageResult;
 import pub.developers.forum.domain.entity.Message;
 
@@ -18,7 +17,10 @@ public interface MessageRepository {
 
     Message get(Long id);
 
-    PageResult<Message> page(PageRequest<Message> pageRequest);
+    /**
+     * 站内信滚动分页（offset + limit，count 跳过）
+     */
+    PageResult<Message> pageByOffset(Integer offset, Integer limit, Message message);
 
     void updateToRead(Message message);
 

@@ -32,9 +32,15 @@ public interface TagRepository {
 
     Tag getByNameAndState(String name, AuditStateEn pass);
 
-    PageResult<Posts> pagePosts(PageRequest<Long> longPageRequest);
+    /**
+     * 标签下帖子滚动分页（offset + limit，count 跳过）
+     */
+    PageResult<Posts> pagePostsByOffset(Integer offset, Integer limit, Long tagId);
 
-    PageResult<Posts> pagePostsByTagIds(PageRequest<Set<Long>> pageRequest);
+    /**
+     * 多标签下帖子滚动分页（offset + limit，count 跳过）
+     */
+    PageResult<Posts> pagePostsByTagIdsByOffset(Integer offset, Integer limit, Set<Long> tagIds);
 
     PageResult<Tag> page(PageRequest<Tag> tagPageRequest);
 

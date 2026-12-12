@@ -3,6 +3,7 @@ package pub.developers.forum.app.manager;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
 import pub.developers.forum.api.model.PageResponseModel;
+import pub.developers.forum.api.model.ScrollPageResponseModel;
 import pub.developers.forum.api.request.AdminBooleanRequest;
 import pub.developers.forum.api.vo.PostsVO;
 import pub.developers.forum.app.support.IsLogin;
@@ -56,20 +57,36 @@ public abstract class AbstractPostsManager {
     }
 
     PageResponseModel<PostsVO> pagePostsVO(PageResult<Posts> pageResult) {
+        List<PostsVO> postsVOs = toPostsVOs(pageResult);
+
+        return PageResponseModel.build(pageResult.getTotal(), pageResult.getSize(), postsVOs);
+    }
+
+    /**
+     * 滚动分页出参组装：本次返回条数达到 limit 视为后面可能还有数据，已到末尾（含拉空）则为 false
+     */
+    ScrollPageResponseModel<PostsVO> scrollPostsVO(PageResult<Posts> pageResult, Integer limit) {
+        List<PostsVO> postsVOs = toPostsVOs(pageResult);
+        Boolean hasMore = SafesUtil.ofList(postsVOs).size() >= limit;
+
+        return ScrollPageResponseModel.build(postsVOs, hasMore);
+    }
+
+    private List<PostsVO> toPostsVOs(PageResult<Posts> pageResult) {
         Set<Long> solutionIds = SafesUtil.ofList(pageResult.getList()).stream()
                 .filter(posts -> !ObjectUtils.isEmpty(posts.getSolutionId()) && posts.getSolutionId() != 0L)
                 .map(Posts::getSolutionId).collect(Collectors.toSet());
 
         if (ObjectUtils.isEmpty(solutionIds)) {
-            return PageResponseModel.build(pageResult.getTotal(), pageResult.getSize(), PostsTransfer.toPostsVOs(pageResult.getList(), new ArrayList<>()));
+            return PostsTransfer.toPostsVOs(pageResult.getList(), new ArrayList<>());
         }
 
         List<Comment> comments = commentRepository.queryInIds(solutionIds);
         if (ObjectUtils.isEmpty(comments)) {
-            return PageResponseModel.build(pageResult.getTotal(), pageResult.getSize(), PostsTransfer.toPostsVOs(pageResult.getList(), new ArrayList<>()));
+            return PostsTransfer.toPostsVOs(pageResult.getList(), new ArrayList<>());
         }
 
-        return PageResponseModel.build(pageResult.getTotal(), pageResult.getSize(), PostsTransfer.toPostsVOs(pageResult.getList(), comments));
+        return PostsTransfer.toPostsVOs(pageResult.getList(), comments);
     }
 
     @IsLogin

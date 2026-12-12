@@ -1,8 +1,8 @@
 package pub.developers.forum.api.service;
 
-import pub.developers.forum.api.model.PageRequestModel;
-import pub.developers.forum.api.model.PageResponseModel;
 import pub.developers.forum.api.model.ResultModel;
+import pub.developers.forum.api.model.ScrollPageResponseModel;
+import pub.developers.forum.api.request.ScrollPageRequest;
 import pub.developers.forum.api.vo.PostsVO;
 
 /**
@@ -12,6 +12,9 @@ import pub.developers.forum.api.vo.PostsVO;
  **/
 public interface SearchApiService {
 
-    ResultModel<PageResponseModel<PostsVO>> pagePostsSearch(PageRequestModel<String> pageRequestModel);
+    /**
+     * 帖子搜索滚动分页（offset + limit）
+     */
+    ResultModel<ScrollPageResponseModel<PostsVO>> pagePostsSearch(String keyword, ScrollPageRequest request);
 
 }

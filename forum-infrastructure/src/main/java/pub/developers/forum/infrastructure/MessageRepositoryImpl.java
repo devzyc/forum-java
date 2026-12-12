@@ -1,12 +1,10 @@
 package pub.developers.forum.infrastructure;
 
 import com.github.pagehelper.PageHelper;
-import com.github.pagehelper.PageInfo;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.ObjectUtils;
 import pub.developers.forum.common.enums.MessageReadEn;
 import pub.developers.forum.common.enums.MessageTypeEn;
-import pub.developers.forum.common.model.PageRequest;
 import pub.developers.forum.common.model.PageResult;
 import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.Message;
@@ -85,10 +83,21 @@ public class MessageRepositoryImpl implements MessageRepository {
     }
 
     @Override
-    public PageResult<Message> page(PageRequest<Message> pageRequest) {
-        PageHelper.startPage(pageRequest.getPageNo(), pageRequest.getPageSize());
+    public PageResult<Message> pageByOffset(Integer offset, Integer limit, Message message) {
+        // count = false：滚动分页不依赖 total，跳过 count 查询，避免深分页额外开销
+        PageHelper.offsetPage(offset, limit, false);
 
-        Message message = pageRequest.getFilter();
+        List<MessageDO> messageDOS = messageDAO.query(buildMessageQuery(message));
+        if (ObjectUtils.isEmpty(messageDOS)) {
+            return PageResult.build(0L, 0, new ArrayList<>());
+        }
+
+        List<Message> messages = MessageTransfer.toMessages(messageDOS);
+
+        return PageResult.build((long) messages.size(), messages.size(), messages);
+    }
+
+    private MessageDO buildMessageQuery(Message message) {
         MessageDO messageDO = MessageDO.builder().build();
         if (!ObjectUtils.isEmpty(message.getChannel())) {
             messageDO.setChannel(message.getChannel().getValue());
@@ -103,13 +112,6 @@ public class MessageRepositoryImpl implements MessageRepository {
             messageDO.setReceiver(message.getReceiver().getId());
         }
 
-        List<MessageDO> messageDOS = messageDAO.query(messageDO);
-        PageInfo<MessageDO> pageInfo = new PageInfo<>(messageDOS);
-
-        if (ObjectUtils.isEmpty(messageDOS)) {
-            return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), new ArrayList<>());
-        }
-
-        return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), MessageTransfer.toMessages(messageDOS));
+        return messageDO;
     }
 }

@@ -6,6 +6,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
 import pub.developers.forum.api.model.PageRequestModel;
 import pub.developers.forum.api.model.PageResponseModel;
+import pub.developers.forum.api.model.ScrollPageResponseModel;
+import pub.developers.forum.api.request.ScrollPageRequest;
 import pub.developers.forum.api.request.AdminBooleanRequest;
 import pub.developers.forum.api.request.user.*;
 import pub.developers.forum.api.response.user.UserInfoResponse;
@@ -263,16 +265,28 @@ public class UserManager extends AbstractLoginManager {
         return PageUtil.buildPageResponseModel(pageResult, UserTransfer.toUserPageResponses(pageResult.getList()));
     }
 
-    public PageResponseModel<UserPageResponse> pageFollower(PageRequestModel<Long> pageRequestModel) {
-        PageResult<User> pageResult = userRepository.pageFollower(PageUtil.buildPageRequest(pageRequestModel, pageRequestModel.getFilter()));
+    /**
+     * 指定用户的关注列表滚动分页（offset + limit）
+     */
+    public ScrollPageResponseModel<UserPageResponse> pageFollower(Long uid, ScrollPageRequest request) {
+        PageResult<User> pageResult = userRepository.pageFollowerByOffset(request.getOffset(), request.getLimit(), uid);
 
-        return PageUtil.buildPageResponseModel(pageResult, UserTransfer.toUserPageResponses(pageResult.getList()));
+        // 本次返回条数达到 limit 视为后面可能还有数据，已到末尾（含拉空）则为 false
+        Boolean hasMore = SafesUtil.ofList(pageResult.getList()).size() >= request.getLimit();
+
+        return ScrollPageResponseModel.build(UserTransfer.toUserPageResponses(pageResult.getList()), hasMore);
     }
 
-    public PageResponseModel<UserPageResponse> pageFans(PageRequestModel<Long> pageRequestModel) {
-        PageResult<User> pageResult = userRepository.pageFans(PageUtil.buildPageRequest(pageRequestModel, pageRequestModel.getFilter()));
+    /**
+     * 指定用户的粉丝列表滚动分页（offset + limit）
+     */
+    public ScrollPageResponseModel<UserPageResponse> pageFans(Long uid, ScrollPageRequest request) {
+        PageResult<User> pageResult = userRepository.pageFansByOffset(request.getOffset(), request.getLimit(), uid);
 
-        return PageUtil.buildPageResponseModel(pageResult, UserTransfer.toUserPageResponses(pageResult.getList()));
+        // 本次返回条数达到 limit 视为后面可能还有数据，已到末尾（含拉空）则为 false
+        Boolean hasMore = SafesUtil.ofList(pageResult.getList()).size() >= request.getLimit();
+
+        return ScrollPageResponseModel.build(UserTransfer.toUserPageResponses(pageResult.getList()), hasMore);
     }
 
     @IsLogin

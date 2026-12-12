@@ -4,10 +4,10 @@ import com.google.common.collect.Sets;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import pub.developers.forum.api.model.PageRequestModel;
-import pub.developers.forum.api.model.PageResponseModel;
 import pub.developers.forum.api.model.ResultModel;
-import pub.developers.forum.api.request.article.ArticleAuthorPageRequest;
+import pub.developers.forum.api.model.ScrollPageResponseModel;
+import pub.developers.forum.api.request.ScrollPageRequest;
+import pub.developers.forum.api.request.article.ArticleScrollPageRequest;
 import pub.developers.forum.api.request.file.FileUploadImgRequest;
 import pub.developers.forum.api.request.user.*;
 import pub.developers.forum.api.response.article.ArticleUserPageResponse;
@@ -145,62 +145,29 @@ public class UserRestController {
     }
 
     /**
-     * 获取指定用户的文章列表 REST API
-     * 通过可选参数控制是否分页
-     * 当 pageNo 和 pageSize 都未提供时，返回所有文章
-     * 当提供 pageNo 和 pageSize 时，返回分页结果
+     * 获取指定用户的文章列表 REST API（offset + limit 滚动分页）
+     * offset 默认 0、负数静默纠正为 0；limit 默认 10、上限 50，越界直接截断为 50
+     * 数据拉空返回空列表 + hasMore=false 不报错
+     * 游客/查他人仅返回审核通过的文章；登录用户查自己（uid 与登录态一致）额外带出待审核/被驳回的文章
      */
     @GetMapping("/articles/{uid}")
-    public ResultModel<?> getUserArticles(
+    public ResultModel<ScrollPageResponseModel<ArticleUserPageResponse>> getUserArticles(
             @PathVariable("uid") Long uid,
-            @RequestParam(required = false) Integer pageNo,
-            @RequestParam(required = false) Integer pageSize) {
-        PageRequestModel<ArticleAuthorPageRequest> pageRequestModel = new PageRequestModel<>();
-        pageRequestModel.setPageNo(ObjectUtils.isEmpty(pageNo) ? 1 : pageNo);
-        pageRequestModel.setPageSize(ObjectUtils.isEmpty(pageSize) ? 9999 : pageSize);
-        pageRequestModel.setFilter(ArticleAuthorPageRequest.builder()
-                .userId(uid)
-                .build());
-
-        ResultModel<PageResponseModel<ArticleUserPageResponse>> result = articleApiService.authorPage(pageRequestModel);
-
-        // 未分页时只返回列表数据
-        if (ObjectUtils.isEmpty(pageNo) || ObjectUtils.isEmpty(pageSize)) {
-            if (result.getSuccess() && result.getData() != null) {
-                return WebUtil.success(result.getData().getList());
-            }
-            return WebUtil.success(new ArrayList<>());
-        }
-
-        return result;
+            @RequestParam(required = false) Integer offset,
+            @RequestParam(required = false) Integer limit) {
+        return articleApiService.authorPage(uid, new ArticleScrollPageRequest(offset, limit));
     }
 
     /**
-     * 获取指定用户的关注列表 REST API
-     * 通过可选参数控制是否分页
-     * 当 pageNo 和 pageSize 都未提供时，返回所有关注的人
-     * 当提供 pageNo 和 pageSize 时，返回分页结果
+     * 获取指定用户的关注列表 REST API（offset + limit 滚动分页）
+     * offset 默认 0、负数静默纠正为 0；limit 默认 10、上限 50，越界直接截断为 50
+     * 数据拉空返回空列表 + hasMore=false 不报错
      */
     @GetMapping("/followers/{uid}")
-    public ResultModel<?> getFollowers(
+    public ResultModel<ScrollPageResponseModel<UserPageResponse>> getFollowers(
             @PathVariable("uid") Long uid,
-            @RequestParam(required = false) Integer pageNo,
-            @RequestParam(required = false) Integer pageSize) {
-        PageRequestModel<Long> pageRequestModel = new PageRequestModel<>();
-        pageRequestModel.setPageNo(ObjectUtils.isEmpty(pageNo) ? 1 : pageNo);
-        pageRequestModel.setPageSize(ObjectUtils.isEmpty(pageSize) ? 9999 : pageSize);
-        pageRequestModel.setFilter(uid);
-
-        ResultModel<PageResponseModel<UserPageResponse>> result = userApiService.pageFollower(pageRequestModel);
-
-        // 未分页时只返回列表数据
-        if (ObjectUtils.isEmpty(pageNo) || ObjectUtils.isEmpty(pageSize)) {
-            if (result.getSuccess() && result.getData() != null) {
-                return WebUtil.success(result.getData().getList());
-            }
-            return WebUtil.success(new ArrayList<>());
-        }
-
-        return result;
+            @RequestParam(required = false) Integer offset,
+            @RequestParam(required = false) Integer limit) {
+        return userApiService.pageFollower(uid, new ScrollPageRequest(offset, limit));
     }
 }

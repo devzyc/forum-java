@@ -42,42 +42,37 @@ public class UserRepositoryImpl implements UserRepository {
     private UserFollowDAO userFollowDAO;
 
     @Override
-    public PageResult<User> pageFollower(PageRequest<Long> pageRequest) {
-        PageHelper.startPage(pageRequest.getPageNo(), pageRequest.getPageSize());
+    public PageResult<User> pageFollowerByOffset(Integer offset, Integer limit, Long uid) {
+        // count = false：滚动分页不依赖 total，跳过 count 查询，避免深分页额外开销
+        PageHelper.offsetPage(offset, limit, false);
         List<UserFollowDO> userFollowDOS = userFollowDAO.query(UserFollowDO.builder()
                 .followedType(FollowedTypeEn.USER.getValue())
-                .follower(pageRequest.getFilter())
+                .follower(uid)
                 .build());
 
-        PageInfo<UserFollowDO> pageInfo = new PageInfo<>(userFollowDOS);
-
-        if (ObjectUtils.isEmpty(userFollowDOS)) {
-            return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), new ArrayList<>());
+        List<Long> followedIds = new ArrayList<>();
+        if (!ObjectUtils.isEmpty(userFollowDOS)) {
+            userFollowDOS.forEach(followDO -> followedIds.add(followDO.getFollowed()));
         }
 
-        List<Long> followedIds = new ArrayList<>();
-        userFollowDOS.forEach(followDO -> followedIds.add(followDO.getFollowed()));
-
-        return pageUser(pageInfo, followedIds);
+        return pageUserByOffset(followedIds);
     }
 
     @Override
-    public PageResult<User> pageFans(PageRequest<Long> pageRequest) {
-        PageHelper.startPage(pageRequest.getPageNo(), pageRequest.getPageSize());
+    public PageResult<User> pageFansByOffset(Integer offset, Integer limit, Long uid) {
+        // count = false：滚动分页不依赖 total，跳过 count 查询，避免深分页额外开销
+        PageHelper.offsetPage(offset, limit, false);
         List<UserFollowDO> userFollowDOS = userFollowDAO.query(UserFollowDO.builder()
-                .followed(pageRequest.getFilter())
+                .followed(uid)
                 .followedType(FollowedTypeEn.USER.getValue())
                 .build());
-        PageInfo<UserFollowDO> pageInfo = new PageInfo<>(userFollowDOS);
-
-        if (ObjectUtils.isEmpty(userFollowDOS)) {
-            return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), new ArrayList<>());
-        }
 
         List<Long> followerIds = new ArrayList<>();
-        userFollowDOS.forEach(followDO -> followerIds.add(followDO.getFollower()));
+        if (!ObjectUtils.isEmpty(userFollowDOS)) {
+            userFollowDOS.forEach(followDO -> followerIds.add(followDO.getFollower()));
+        }
 
-        return pageUser(pageInfo, followerIds);
+        return pageUserByOffset(followerIds);
     }
 
     @Override
@@ -187,12 +182,29 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     private PageResult<User> pageUser(PageInfo pageInfo, List<Long> uids) {
-        List<UserDO> userDOS = userDAO.queryInIds(new HashSet<>(uids));
-        if (ObjectUtils.isEmpty(userDOS)) {
-            return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), new ArrayList<>());
+        return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), fetchUsersInOrder(uids));
+    }
+
+    private PageResult<User> pageUserByOffset(List<Long> uids) {
+        List<User> users = fetchUsersInOrder(uids);
+        int size = users.size();
+
+        return PageResult.build((long) size, size, users);
+    }
+
+    /**
+     * 按 uids 顺序拼装用户列表
+     */
+    private List<User> fetchUsersInOrder(List<Long> uids) {
+        if (ObjectUtils.isEmpty(uids)) {
+            return new ArrayList<>();
         }
 
-        // 按 uids 顺序排序
+        List<UserDO> userDOS = userDAO.queryInIds(new HashSet<>(uids));
+        if (ObjectUtils.isEmpty(userDOS)) {
+            return new ArrayList<>();
+        }
+
         List<UserDO> userDOList = uids.stream().map(uid -> {
             for (UserDO userDO : userDOS) {
                 if (userDO.getId().equals(uid)) {
@@ -200,9 +212,9 @@ public class UserRepositoryImpl implements UserRepository {
                 }
             }
             return null;
-        }).collect(Collectors.toList());
+        }).filter(userDO -> !ObjectUtils.isEmpty(userDO)).collect(Collectors.toList());
 
-        return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), UserTransfer.toUsers(userDOList));
+        return UserTransfer.toUsers(userDOList);
     }
 
 }

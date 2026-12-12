@@ -12,6 +12,7 @@ import pub.developers.forum.infrastructure.transfer.CommentTransfer;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
@@ -89,6 +90,16 @@ public class CommentRepositoryImpl implements CommentRepository {
     public List<Comment> queryInIds(Set<Long> ids) {
         List<CommentDO> commentDOS = commentDAO.queryInIds(ids);
         return CommentTransfer.toComments(commentDOS);
+    }
+
+    @Override
+    public Long countByReplyId(Long replyId) {
+        return commentDAO.countByReplyId(replyId);
+    }
+
+    @Override
+    public Long countRepliesBefore(Long replyId, Long targetId, Date targetCreateAt) {
+        return commentDAO.countRepliesBefore(replyId, targetId, targetCreateAt);
     }
 
     @Override

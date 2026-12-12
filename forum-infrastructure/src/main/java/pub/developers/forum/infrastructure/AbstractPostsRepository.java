@@ -45,6 +45,22 @@ public abstract class AbstractPostsRepository {
     TagDAO tagDAO;
 
     public PageResult<Posts> basePagePosts(List<Long> postsIds, PageInfo pageInfo, AuditStateEn auditStateEn) {
+        List<Posts> posts = assemblePosts(postsIds, auditStateEn);
+
+        return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), posts);
+    }
+
+    /**
+     * 滚动分页用：不依赖 total，以实际返回条数作为 total/size
+     */
+    public PageResult<Posts> basePagePostsByOffset(List<Long> postsIds, AuditStateEn auditStateEn) {
+        List<Posts> posts = assemblePosts(postsIds, auditStateEn);
+        int size = SafesUtil.ofList(posts).size();
+
+        return PageResult.build((long) size, size, posts);
+    }
+
+    private List<Posts> assemblePosts(List<Long> postsIds, AuditStateEn auditStateEn) {
         List<PostsDO> queryPostsDOS;
         if (ObjectUtils.isEmpty(auditStateEn)) {
             queryPostsDOS = postsDAO.queryInIds(new HashSet<>(postsIds));
@@ -53,7 +69,7 @@ public abstract class AbstractPostsRepository {
         }
 
         if (ObjectUtils.isEmpty(queryPostsDOS)) {
-            return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), new ArrayList<>());
+            return new ArrayList<>();
         }
 
         // 按 postsIds 顺序排序
@@ -71,12 +87,12 @@ public abstract class AbstractPostsRepository {
 
         List<TagPostsMappingDO> tagPostsMappingDOList = tagPostsMappingDAO.queryInPostsIds(new HashSet<>(postsIds));
         if (ObjectUtils.isEmpty(tagPostsMappingDOList)) {
-            return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), PostsTransfer.toPostsList(postsDOS, users, tagPostsMappingDOList, new ArrayList<>()));
+            return PostsTransfer.toPostsList(postsDOS, users, tagPostsMappingDOList, new ArrayList<>());
         }
 
         Set<Long> tagIds = SafesUtil.ofList(tagPostsMappingDOList).stream().map(TagPostsMappingDO::getTagId).collect(Collectors.toSet());
         List<Tag> tags = TagTransfer.toTags(tagDAO.queryInIds(tagIds));
 
-        return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), PostsTransfer.toPostsList(postsDOS, users, tagPostsMappingDOList, tags));
+        return PostsTransfer.toPostsList(postsDOS, users, tagPostsMappingDOList, tags);
     }
 }

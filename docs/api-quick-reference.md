@@ -55,6 +55,18 @@ curl -s -X POST http://127.0.0.1:8080/article-rest/save \
 
 ---
 
+### **评论锚定上下文（个人空间「我的评论」跳详情页定位用）**
+```bash
+# 二级楼目标：floor=所属一楼，replies=该楼二级楼时间正序分页段，targetIndex=目标在全序列中的序号（从 0 计）
+curl -s "http://127.0.0.1:8080/comment-rest/24/context?postsId=26&offset=0&limit=50" \
+  -H "token: $(cat /tmp/forum_token.txt)" | jq '{floor: .data.floor.id, ids: [.data.replies[].id], targetIndex: .data.targetIndex, hasMore: .data.hasMore}'
+# 一级楼目标：floor 即目标自己，replies 为空数组，targetIndex 为 null
+```
+
+要点：`offset/limit` 滚动分页与 `GET /comment-rest/{commentId}/replies` 排序口径完全一致（create_at + id 正序），两段可直接拼接；`postsId` 可选携带，不匹配返回 `80001504 评论帖子不存在`，目标已删除/不存在统一返回 `评论不存在`。
+
+---
+
 ## 🔑 **核心原理（为什么不用每天登录？）**
 
 | 配置项 | 值 | 说明 |

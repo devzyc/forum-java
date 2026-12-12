@@ -3,7 +3,9 @@ package pub.developers.forum.api.service;
 import pub.developers.forum.api.model.PageRequestModel;
 import pub.developers.forum.api.model.PageResponseModel;
 import pub.developers.forum.api.model.ResultModel;
+import pub.developers.forum.api.model.ScrollPageResponseModel;
 import pub.developers.forum.api.request.AdminBooleanRequest;
+import pub.developers.forum.api.request.ScrollPageRequest;
 import pub.developers.forum.api.request.user.*;
 import pub.developers.forum.api.response.user.UserInfoResponse;
 import pub.developers.forum.api.response.user.UserOptLogPageResponse;
@@ -24,9 +26,15 @@ public interface UserApiService {
 
     ResultModel cancelFollow(Long followed);
 
-    ResultModel<PageResponseModel<UserPageResponse>> pageFollower(PageRequestModel<Long> pageRequestModel);
+    /**
+     * 指定用户的关注列表滚动分页（offset + limit）
+     */
+    ResultModel<ScrollPageResponseModel<UserPageResponse>> pageFollower(Long uid, ScrollPageRequest request);
 
-    ResultModel<PageResponseModel<UserPageResponse>> pageFans(PageRequestModel<Long> pageRequestModel);
+    /**
+     * 指定用户的粉丝列表滚动分页（offset + limit）
+     */
+    ResultModel<ScrollPageResponseModel<UserPageResponse>> pageFans(Long uid, ScrollPageRequest request);
 
     ResultModel<Boolean> hasFollow(Long followed);
 

@@ -28,9 +28,15 @@ public interface UserRepository {
 
     void follow(Long followed, Long id);
 
-    PageResult<User> pageFollower(PageRequest<Long> longPageRequest);
+    /**
+     * 指定用户的关注列表滚动分页（offset + limit，count 跳过）
+     */
+    PageResult<User> pageFollowerByOffset(Integer offset, Integer limit, Long uid);
 
-    PageResult<User> pageFans(PageRequest<Long> longPageRequest);
+    /**
+     * 指定用户的粉丝列表滚动分页（offset + limit，count 跳过）
+     */
+    PageResult<User> pageFansByOffset(Integer offset, Integer limit, Long uid);
 
     Follow getFollow(Long followed, Long follower);
 

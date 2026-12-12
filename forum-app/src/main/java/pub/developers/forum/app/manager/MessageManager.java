@@ -2,13 +2,11 @@ package pub.developers.forum.app.manager;
 
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
-import pub.developers.forum.api.model.PageRequestModel;
-import pub.developers.forum.api.model.PageResponseModel;
-import pub.developers.forum.api.request.message.MessagePageRequest;
+import pub.developers.forum.api.model.ScrollPageResponseModel;
+import pub.developers.forum.api.request.message.MessageScrollPageRequest;
 import pub.developers.forum.api.response.message.MessagePageResponse;
 import pub.developers.forum.app.support.IsLogin;
 import pub.developers.forum.app.support.LoginUserContext;
-import pub.developers.forum.app.support.PageUtil;
 import pub.developers.forum.app.transfer.MessageTransfer;
 import pub.developers.forum.common.enums.ErrorCodeEn;
 import pub.developers.forum.common.enums.MessageChannelEn;
@@ -46,18 +44,17 @@ public class MessageManager {
     private PostsRepository postsRepository;
 
     @IsLogin
-    public PageResponseModel<MessagePageResponse> page(PageRequestModel<MessagePageRequest> pageRequestModel) {
-        MessagePageRequest pageRequest = pageRequestModel.getFilter();
+    public ScrollPageResponseModel<MessagePageResponse> page(MessageScrollPageRequest request) {
         Message message = Message.builder()
                 .channel(MessageChannelEn.STATION_LETTER)
                 .receiver(IdValue.builder()
                         .id(LoginUserContext.getUser().getId().toString())
                         .build())
-                .type(MessageTypeEn.getEntityByDesc(pageRequest.getTypeDesc()))
+                .type(MessageTypeEn.getEntityByDesc(request.getTypeDesc()))
                 .build();
-        PageResult<Message> pageResult = messageRepository.page(PageUtil.buildPageRequest(pageRequestModel, message));
+        PageResult<Message> pageResult = messageRepository.pageByOffset(request.getOffset(), request.getLimit(), message);
         if (ObjectUtils.isEmpty(pageResult.getList())) {
-            return PageResponseModel.build(pageResult.getTotal(), pageResult.getSize(), new ArrayList<>());
+            return ScrollPageResponseModel.build(new ArrayList<>(), Boolean.FALSE);
         }
 
         Set<Long> userIds = new HashSet<>();
@@ -77,8 +74,11 @@ public class MessageManager {
             postsList = postsRepository.queryInIds(postsIds);
         }
 
+        // 本次返回条数达到 limit 视为后面可能还有数据，已到末尾（含拉空）则为 false
+        Boolean hasMore = SafesUtil.ofList(pageResult.getList()).size() >= request.getLimit();
+
         List<MessagePageResponse> responses = MessageTransfer.toMessagePageResponses(pageResult.getList(), users, postsList, LoginUserContext.getUser());
-        return PageResponseModel.build(pageResult.getTotal(), pageResult.getSize(), responses);
+        return ScrollPageResponseModel.build(responses, hasMore);
     }
 
     @IsLogin

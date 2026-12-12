@@ -118,28 +118,20 @@ public class TagRepositoryImpl extends AbstractPostsRepository implements TagRep
     }
 
     @Override
-    public PageResult<Posts> pagePosts(PageRequest<Long> pageRequest) {
-        PageRequest<Set<Long>> pageRequest1 = new PageRequest<>();
-        pageRequest1.setPageNo(pageRequest.getPageNo());
-        pageRequest1.setPageSize(pageRequest.getPageSize());
-        pageRequest1.setFilter(Sets.newHashSet(pageRequest.getFilter()));
-        return pagePostsByTagIds(pageRequest1);
+    public PageResult<Posts> pagePostsByOffset(Integer offset, Integer limit, Long tagId) {
+        return pagePostsByTagIdsByOffset(offset, limit, Sets.newHashSet(tagId));
     }
 
     @Override
-    public PageResult<Posts> pagePostsByTagIds(PageRequest<Set<Long>> pageRequest) {
-        PageHelper.startPage(pageRequest.getPageNo(), pageRequest.getPageSize());
-        List<TagPostsMappingDO> tagPostsMappingDOS = tagPostsMappingDAO.queryInTagIds(pageRequest.getFilter());
-        PageInfo<TagPostsMappingDO> pageInfo = new PageInfo<>(tagPostsMappingDOS);
-
-        if (ObjectUtils.isEmpty(tagPostsMappingDOS)) {
-            return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), new ArrayList<>());
-        }
+    public PageResult<Posts> pagePostsByTagIdsByOffset(Integer offset, Integer limit, Set<Long> tagIds) {
+        // count = false：滚动分页不依赖 total，跳过 count 查询，避免深分页额外开销
+        PageHelper.offsetPage(offset, limit, false);
+        List<TagPostsMappingDO> tagPostsMappingDOS = tagPostsMappingDAO.queryInTagIds(tagIds);
 
         Set<Long> postsIds = new HashSet<>();
-        tagPostsMappingDOS.forEach(tagPostsMappingDO -> postsIds.add(tagPostsMappingDO.getPostsId()));
+        SafesUtil.ofList(tagPostsMappingDOS).forEach(tagPostsMappingDO -> postsIds.add(tagPostsMappingDO.getPostsId()));
 
-        return basePagePosts(new ArrayList<>(postsIds), pageInfo, AuditStateEn.PASS);
+        return basePagePostsByOffset(new ArrayList<>(postsIds), AuditStateEn.PASS);
     }
 
     @Override

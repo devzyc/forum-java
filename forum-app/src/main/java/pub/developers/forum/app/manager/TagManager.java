@@ -4,6 +4,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 import pub.developers.forum.api.model.PageRequestModel;
 import pub.developers.forum.api.model.PageResponseModel;
+import pub.developers.forum.api.model.ScrollPageResponseModel;
+import pub.developers.forum.api.request.ScrollPageRequest;
 import pub.developers.forum.api.request.tag.TagPageRequest;
 import pub.developers.forum.api.response.tag.TagPageResponse;
 import pub.developers.forum.api.response.tag.TagQueryResponse;
@@ -23,6 +25,7 @@ import pub.developers.forum.domain.repository.TagRepository;
 import pub.developers.forum.domain.service.CacheService;
 
 import javax.annotation.Resource;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -72,16 +75,23 @@ public class TagManager extends AbstractPostsManager {
         return TagTransfer.toTagQueryAllResponse(tag);
     }
 
-    public PageResponseModel<PostsVO> pagePosts(PageRequestModel<Long> pageRequestModel) {
-        PageResult<Posts> pageResult = tagRepository.pagePosts(PageUtil.buildPageRequest(pageRequestModel, pageRequestModel.getFilter()));
+    /**
+     * 标签下帖子列表滚动分页（offset + limit）
+     */
+    public ScrollPageResponseModel<PostsVO> pagePosts(Long tagId, ScrollPageRequest request) {
+        Set<Long> tagIds = new HashSet<>();
+        tagIds.add(tagId);
 
-        return pagePostsVO(pageResult);
+        return pagePostsByTagIds(tagIds, request);
     }
 
-    public PageResponseModel<PostsVO> pagePostsByTagIds(PageRequestModel<Set<Long>> pageRequestModel) {
-        PageResult<Posts> pageResult = tagRepository.pagePostsByTagIds(PageUtil.buildPageRequest(pageRequestModel, pageRequestModel.getFilter()));
+    /**
+     * 多标签下帖子列表滚动分页（offset + limit）
+     */
+    public ScrollPageResponseModel<PostsVO> pagePostsByTagIds(Set<Long> tagIds, ScrollPageRequest request) {
+        PageResult<Posts> pageResult = tagRepository.pagePostsByTagIdsByOffset(request.getOffset(), request.getLimit(), tagIds);
 
-        return pagePostsVO(pageResult);
+        return scrollPostsVO(pageResult, request.getLimit());
     }
 
     @IsLogin(role = UserRoleEn.ADMIN)

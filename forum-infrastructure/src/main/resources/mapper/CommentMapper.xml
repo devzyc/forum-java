@@ -192,7 +192,24 @@
         FROM <include refid="table"/>
         WHERE reply_id = #{replyId}
         and is_delete = 0
-        order by create_at asc
+        order by create_at asc, id asc
+    </select>
+
+    <select id="countByReplyId" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM <include refid="table"/>
+        WHERE reply_id = #{replyId,jdbcType=BIGINT}
+        and is_delete = 0
+    </select>
+
+    <!-- 锚定上下文接口的 targetIndex 来源：排序键（create_at + id 兜底）与 queryByReplyId 的 order by 完全一致，保证序号与分页段对齐 -->
+    <select id="countRepliesBefore" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM <include refid="table"/>
+        WHERE reply_id = #{replyId,jdbcType=BIGINT}
+        and is_delete = 0
+        and (create_at &lt; #{targetCreateAt,jdbcType=TIMESTAMP}
+            or (create_at = #{targetCreateAt,jdbcType=TIMESTAMP} and id &lt; #{targetId,jdbcType=BIGINT}))
     </select>
 
     <delete id="deleteByPostsId">

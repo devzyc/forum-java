@@ -6,7 +6,9 @@ import org.springframework.web.multipart.MultipartFile;
 import pub.developers.forum.api.model.PageRequestModel;
 import pub.developers.forum.api.model.PageResponseModel;
 import pub.developers.forum.api.model.ResultModel;
+import pub.developers.forum.api.model.ScrollPageResponseModel;
 import pub.developers.forum.api.request.AdminBooleanRequest;
+import pub.developers.forum.api.request.ScrollPageRequest;
 import pub.developers.forum.api.request.user.*;
 import pub.developers.forum.api.response.user.UserInfoResponse;
 import pub.developers.forum.api.response.user.UserOptLogPageResponse;
@@ -62,19 +64,13 @@ public class UserApiServiceImpl implements UserApiService {
     }
 
     @Override
-    public ResultModel<PageResponseModel<UserPageResponse>> pageFollower(PageRequestModel<Long> pageRequestModel) {
-        PageRequestModelValidator.validator(pageRequestModel);
-        pageRequestModel.setFilter(JSON.parseObject(JSON.toJSONString(pageRequestModel.getFilter()), Long.class));
-
-        return ResultModelUtil.success(userManager.pageFollower(pageRequestModel));
+    public ResultModel<ScrollPageResponseModel<UserPageResponse>> pageFollower(Long uid, ScrollPageRequest request) {
+        return ResultModelUtil.success(userManager.pageFollower(uid, request));
     }
 
     @Override
-    public ResultModel<PageResponseModel<UserPageResponse>> pageFans(PageRequestModel<Long> pageRequestModel) {
-        PageRequestModelValidator.validator(pageRequestModel);
-        pageRequestModel.setFilter(JSON.parseObject(JSON.toJSONString(pageRequestModel.getFilter()), Long.class));
-
-        return ResultModelUtil.success(userManager.pageFans(pageRequestModel));
+    public ResultModel<ScrollPageResponseModel<UserPageResponse>> pageFans(Long uid, ScrollPageRequest request) {
+        return ResultModelUtil.success(userManager.pageFans(uid, request));
     }
 
     @Override

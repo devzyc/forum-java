@@ -5,6 +5,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
 import pub.developers.forum.api.model.ScrollPageResponseModel;
 import pub.developers.forum.api.request.comment.CommentCreateRequest;
+import pub.developers.forum.api.response.comment.CommentAnchorContextResponse;
 import pub.developers.forum.api.response.comment.CommentPageResponse;
 import pub.developers.forum.app.support.IsLogin;
 import pub.developers.forum.app.support.LoginUserContext;
@@ -25,6 +26,7 @@ import pub.developers.forum.domain.repository.UserRepository;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.HashMap;
 import java.util.List;
@@ -172,7 +174,62 @@ public class CommentManager {
             return ScrollPageResponseModel.build(new ArrayList<>(), Boolean.FALSE);
         }
 
-        // 被炆目标（replyReplyId）可能不在本页，补查后再解析 respondent
+        return ScrollPageResponseModel.build(buildReplyEntries(replies), replies.size() >= limit);
+    }
+
+    /**
+     * 查询某条评论的锚定上下文：目标是一级楼时锚定条目即它自己，无二级楼分页段；
+     * 目标是二级楼时返回所属一楼全貌 + 该楼二级楼从最早一条到目标为止的时间正序分页段，
+     * 分页查询与 pageReplies 走同一条 DAO 查询，排序口径天然一致，前端两段可直接拼接无需去重
+     */
+    public CommentAnchorContextResponse context(Long commentId, Long postsId, Integer offset, Integer limit) {
+        // 目标评论必须存在且未删除（queryInIds 过滤 is_delete=0），已删除/不存在统一按评论不存在处理
+        List<Comment> targets = SafesUtil.ofList(commentRepository.queryInIds(Collections.singleton(commentId)));
+        Comment target = targets.isEmpty() ? null : targets.get(0);
+        CheckUtil.isEmpty(target, ErrorCodeEn.COMMENT_NOT_EXIST);
+
+        // 帖子 id 归属校验：入参携带且与评论归属不一致时明确报错，避免锚到别的帖子的数据
+        if (!ObjectUtils.isEmpty(postsId)) {
+            CheckUtil.isFalse(postsId.equals(target.getPostsId()), ErrorCodeEn.COMMENT_POSTS_NOT_EXIST);
+        }
+
+        // 目标是一级楼：锚定条目即它自己，replies 恒为空数组、hasMore 恒为 false、targetIndex 置空
+        if (ObjectUtils.isEmpty(target.getReplyId())) {
+            CommentAnchorContextResponse response = CommentAnchorContextResponse.builder()
+                    .floor(buildFloorEntry(target, commentRepository.countByReplyId(target.getId())))
+                    .replies(new ArrayList<>())
+                    .hasMore(Boolean.FALSE)
+                    .build();
+
+            fillCommentLikeState(Collections.singletonList(response.getFloor()));
+            return response;
+        }
+
+        // 所属一级楼同样要求未删除，被删时锚定区域无意义，按评论不存在处理
+        List<Comment> floors = SafesUtil.ofList(commentRepository.queryInIds(Collections.singleton(target.getReplyId())));
+        Comment floor = floors.isEmpty() ? null : floors.get(0);
+        CheckUtil.isEmpty(floor, ErrorCodeEn.COMMENT_NOT_EXIST);
+
+        PageResult<Comment> pageResult = commentRepository.pageRepliesByOffset(offset, limit, floor.getId());
+        List<Comment> replies = SafesUtil.ofList(pageResult.getList());
+
+        CommentAnchorContextResponse response = CommentAnchorContextResponse.builder()
+                .floor(buildFloorEntry(floor, commentRepository.countByReplyId(floor.getId())))
+                .replies(replies.isEmpty() ? new ArrayList<>() : buildReplyEntries(replies))
+                .hasMore(replies.size() >= limit)
+                // targetIndex 计数 SQL 的排序键与分页查询的 order by 完全一致（create_at + id 兜底），序号与分页段天然对齐
+                .targetIndex(commentRepository.countRepliesBefore(floor.getId(), target.getId(), target.getCreateAt()))
+                .build();
+
+        fillCommentLikeState(Collections.singletonList(response.getFloor()));
+        return response;
+    }
+
+    /**
+     * 二级楼分页段条目组装：被回复人（replyReplyId）可能不在本页，补查后再解析 respondent，
+     * 转换后 replies 置空避免体积翻倍，最后回填点赞态
+     */
+    private List<CommentPageResponse> buildReplyEntries(List<Comment> replies) {
         Set<Long> targetIds = replies.stream()
                 .map(Comment::getReplyReplyId)
                 .filter(targetId -> !ObjectUtils.isEmpty(targetId))
@@ -189,7 +246,21 @@ public class CommentManager {
 
         fillCommentLikeState(responses);
 
-        return ScrollPageResponseModel.build(responses, replies.size() >= limit);
+        return responses;
+    }
+
+    /**
+     * 一级楼条目组装：与评论列表一楼同款结构（replyId 为 null、replies 置空、replyCount 下发该楼回复总数）
+     */
+    private CommentPageResponse buildFloorEntry(Comment floor, Long replyCount) {
+        List<User> users = userRepository.queryByIds(Collections.singletonList(floor.getUserId()));
+
+        CommentPageResponse response = CommentTransfer.toCommentPageResponses(
+                Collections.singletonList(floor), users, false).get(0);
+        response.setReplies(new ArrayList<>());
+        response.setReplyCount(replyCount);
+
+        return response;
     }
 
     /**

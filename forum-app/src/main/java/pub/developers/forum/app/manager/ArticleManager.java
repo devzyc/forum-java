@@ -96,24 +96,32 @@ public class ArticleManager extends AbstractPostsManager {
         return request.getId();
     }
 
-    public PageResponseModel<ArticleUserPageResponse> authorPage(PageRequestModel<ArticleAuthorPageRequest> pageRequestModel) {
-        ArticleAuthorPageRequest request = pageRequestModel.getFilter();
-
+    /**
+     * 指定用户的文章列表滚动分页（offset + limit）
+     * 查他人仅返回审核通过的文章；登录用户查自己（userId 与登录态一致）额外带出待审核/被驳回的文章
+     * offset/limit 已在 ArticleScrollPageRequest 中静默归一化；数据拉空直接返回空列表不报错
+     */
+    public ScrollPageResponseModel<ArticleUserPageResponse> authorPage(Long userId, ArticleScrollPageRequest request) {
         List<String> auditStates = new ArrayList<>();
         auditStates.add(AuditStateEn.PASS.getValue());
 
         User user = LoginUserContext.getUser();
-        if (!ObjectUtils.isEmpty(user) && user.getId().equals(request.getUserId())) {
+        if (!ObjectUtils.isEmpty(user) && user.getId().equals(userId)) {
             auditStates.add(AuditStateEn.WAIT.getValue());
             auditStates.add(AuditStateEn.REJECT.getValue());
         }
 
         PostsPageQueryValue pageQueryValue = PostsPageQueryValue.builder()
                 .auditStates(auditStates)
-                .authorId(request.getUserId())
+                .authorId(userId)
                 .build();
 
-        return pageQuery(pageRequestModel, pageQueryValue);
+        PageResult<Article> pageResult = articleRepository.pageByOffset(request.getOffset(), request.getLimit(), pageQueryValue);
+
+        // 本次返回条数达到 limit 视为后面可能还有数据，已到末尾（含拉空）则为 false
+        Boolean hasMore = SafesUtil.ofList(pageResult.getList()).size() >= request.getLimit();
+
+        return ScrollPageResponseModel.build(ArticleTransfer.toArticleUserPageResponses(pageResult.getList()), hasMore);
     }
 
     /**

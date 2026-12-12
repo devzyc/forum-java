@@ -3,6 +3,8 @@ package pub.developers.forum.api.service;
 import pub.developers.forum.api.model.PageRequestModel;
 import pub.developers.forum.api.model.PageResponseModel;
 import pub.developers.forum.api.model.ResultModel;
+import pub.developers.forum.api.model.ScrollPageResponseModel;
+import pub.developers.forum.api.request.ScrollPageRequest;
 import pub.developers.forum.api.request.tag.TagPageRequest;
 import pub.developers.forum.api.response.tag.TagPageResponse;
 import pub.developers.forum.api.response.tag.TagQueryResponse;
@@ -26,9 +28,15 @@ public interface TagApiService {
 
     ResultModel<List<TagQueryResponse>> queryInIds(Set<Long> ids);
 
-    ResultModel<PageResponseModel<PostsVO>> pagePosts(PageRequestModel<Long> pageRequestModel);
+    /**
+     * 标签下帖子列表滚动分页（offset + limit）
+     */
+    ResultModel<ScrollPageResponseModel<PostsVO>> pagePosts(Long tagId, ScrollPageRequest request);
 
-    ResultModel<PageResponseModel<PostsVO>> pagePostsByTagIds(PageRequestModel<Set<Long>> pageRequestModel);
+    /**
+     * 多标签下帖子列表滚动分页（offset + limit）
+     */
+    ResultModel<ScrollPageResponseModel<PostsVO>> pagePostsByTagIds(Set<Long> tagIds, ScrollPageRequest request);
 
     ResultModel<PageResponseModel<TagPageResponse>> page(PageRequestModel<TagPageRequest> pageRequestModel);
 

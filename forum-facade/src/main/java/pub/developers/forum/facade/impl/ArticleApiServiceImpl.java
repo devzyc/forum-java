@@ -43,10 +43,8 @@ public class ArticleApiServiceImpl implements ArticleApiService {
     }
 
     @Override
-    public ResultModel<PageResponseModel<ArticleUserPageResponse>> authorPage(PageRequestModel<ArticleAuthorPageRequest> pageRequestModel) {
-        PageRequestModelValidator.validator(pageRequestModel);
-
-        return ResultModelUtil.success(articleManager.authorPage(pageRequestModel));
+    public ResultModel<ScrollPageResponseModel<ArticleUserPageResponse>> authorPage(Long userId, ArticleScrollPageRequest request) {
+        return ResultModelUtil.success(articleManager.authorPage(userId, request));
     }
 
     /**
