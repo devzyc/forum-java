@@ -41,7 +41,7 @@ public class ArticleRestController {
     }
 
     /**
-     * 获取全站文章列表 REST API（滚动分页 offset + limit），文章可来自任意用户，仅返回审核通过的文章
+     * 获取全站文章列表 REST API（滚动分页 offset + limit），文章可来自任意用户，不做审核过滤（审核机制已下线）
      * offset 默认 0、负数静默纠正为 0；limit 默认 10、上限 50，越界直接截断为 50
      * 数据拉空时返回空列表不报错；并发新增导致的重复条目由前端按 id 自行去重
      */

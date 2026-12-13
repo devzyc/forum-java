@@ -21,13 +21,12 @@ public interface ArticleApiService {
     ResultModel<Long> saveArticle(ArticleSaveArticleRequest request);
 
     /**
-     * 指定用户的文章列表滚动分页（offset + limit）：
-     * 查他人仅返回审核通过的文章；登录用户查自己（userId 与登录态一致）额外带出待审核/被驳回的文章
+     * 指定用户的文章列表滚动分页（offset + limit），不做审核过滤（审核机制已下线）
      */
     ResultModel<ScrollPageResponseModel<ArticleUserPageResponse>> authorPage(Long userId, ArticleScrollPageRequest request);
 
     /**
-     * 全站文章滚动分页列表（offset + limit），文章可来自任意用户，仅返回审核通过的文章
+     * 全站文章滚动分页列表（offset + limit），文章可来自任意用户，不做审核过滤（审核机制已下线）
      */
     ResultModel<ScrollPageResponseModel<ArticleUserPageResponse>> getArticles(ArticleScrollPageRequest request);
 

@@ -87,7 +87,8 @@ public class ArticleTransfer {
         article.setTitle(request.getTitle());
         article.setAuthor(LoginUserContext.getUser());
 
-        article.setAuditState(AuditStateEn.WAIT);
+        // 发帖即生效，不做审核（审核机制已下线，存量字段保留兼容）
+        article.setAuditState(AuditStateEn.PASS);
 
         if (!update) {
             article.setViews(0L);

@@ -40,6 +40,9 @@ public class UserCommentPageResponse implements Serializable {
     /**所属帖子摘要（帖子已软删时为坍缩版：id 为 null，title/headImg/作者三件套/createAt 保留）*/
     private PostsSummary posts;
 
+    /**挂载帖子是否已被其作者删除（true 时 posts 为坍缩摘要、不可跳详情页；前端以此字段判断，勿靠 posts.id 是否为 null 猜测）*/
+    private Boolean postsDeleted;
+
     /**该评论条目被点赞数*/
     private Long commentLikeCount;
 

@@ -91,6 +91,7 @@ public class CommentTransfer {
      * respondent 楼中楼取 replyReplyId 作者、直接回一楼取楼主，与前端展示语义一致；
      * 存活帖子给全量摘要（含 id 与 createAt）；帖子已软删时给坍缩版摘要
      * （id 置 null，title/headImg/作者三件套/createAt 保留，支撑用户回看自己 UGC 的上下文）；
+     * postsDeleted 显式区分两种形态，前端无需靠 posts.id 是否为 null 猜测；
      * 两张 Map 里都匹配不到的帖子（脏数据）摘要置 null，用户脏数据同 buildCommentator 口径返回 null
      */
     public static List<UserCommentPageResponse> toUserCommentPageResponses(List<Comment> comments,
@@ -141,6 +142,7 @@ public class CommentTransfer {
                     .commentator(buildUserCommentator(userMap, comment.getUserId()))
                     .respondent(ObjectUtils.isEmpty(target) ? null : buildUserCommentator(userMap, target.getUserId()))
                     .posts(postsSummary)
+                    .postsDeleted(ObjectUtils.isEmpty(posts) ? Boolean.TRUE : Boolean.FALSE)
                     .commentLikeCount(comment.getCommentLikeCount())
                     .build();
         }).collect(Collectors.toList());

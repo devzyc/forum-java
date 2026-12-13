@@ -26,7 +26,6 @@ import pub.developers.forum.domain.repository.ArticleRepository;
 import pub.developers.forum.domain.repository.LikeRepository;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -97,22 +96,11 @@ public class ArticleManager extends AbstractPostsManager {
     }
 
     /**
-     * 指定用户的文章列表滚动分页（offset + limit）
-     * 查他人仅返回审核通过的文章；登录用户查自己（userId 与登录态一致）额外带出待审核/被驳回的文章
+     * 指定用户的文章列表滚动分页（offset + limit），不做审核过滤（审核机制已下线，发帖即生效）
      * offset/limit 已在 ArticleScrollPageRequest 中静默归一化；数据拉空直接返回空列表不报错
      */
     public ScrollPageResponseModel<ArticleUserPageResponse> authorPage(Long userId, ArticleScrollPageRequest request) {
-        List<String> auditStates = new ArrayList<>();
-        auditStates.add(AuditStateEn.PASS.getValue());
-
-        User user = LoginUserContext.getUser();
-        if (!ObjectUtils.isEmpty(user) && user.getId().equals(userId)) {
-            auditStates.add(AuditStateEn.WAIT.getValue());
-            auditStates.add(AuditStateEn.REJECT.getValue());
-        }
-
         PostsPageQueryValue pageQueryValue = PostsPageQueryValue.builder()
-                .auditStates(auditStates)
                 .authorId(userId)
                 .build();
 
@@ -125,16 +113,12 @@ public class ArticleManager extends AbstractPostsManager {
     }
 
     /**
-     * 全站文章滚动分页（offset + limit），文章可来自任意用户，仅吐审核通过的文章
+     * 全站文章滚动分页列表（offset + limit），文章可来自任意用户，不做审核过滤（审核机制已下线）
      * offset/limit 已在 ArticleScrollPageRequest 中静默归一化；
      * 数据拉空直接返回空列表不报错，并发新增导致的条目重复由前端按 id 去重
      */
     public ScrollPageResponseModel<ArticleUserPageResponse> getArticles(ArticleScrollPageRequest request) {
-        List<String> auditStates = new ArrayList<>();
-        auditStates.add(AuditStateEn.PASS.getValue());
-
         PostsPageQueryValue pageQueryValue = PostsPageQueryValue.builder()
-                .auditStates(auditStates)
                 .build();
 
         PageResult<Article> pageResult = articleRepository.pageByOffset(request.getOffset(), request.getLimit(), pageQueryValue);
@@ -169,11 +153,6 @@ public class ArticleManager extends AbstractPostsManager {
                 .marrow(request.getMarrow())
                 .top(request.getTop())
                 .build();
-        if (!ObjectUtils.isEmpty(request.getAuditState()) && !ObjectUtils.isEmpty(AuditStateEn.getEntity(request.getAuditState()))) {
-            List<String> auditStates = new ArrayList<>();
-            auditStates.add(AuditStateEn.getEntity(request.getAuditState()).getValue());
-            pageQueryValue.setAuditStates(auditStates);
-        }
 
         return pageQuery(pageRequestModel, pageQueryValue);
     }
