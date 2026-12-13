@@ -204,6 +204,16 @@
         order by create_at desc, id desc
     </select>
 
+    <!-- 墓碑模式数据源：指定用户在指定帖子下的全部评论（含一级评论与楼中楼），create_at 倒序 -->
+    <select id="queryByPostsIdAndUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM <include refid="table"/>
+        WHERE posts_id = #{postsId,jdbcType=BIGINT}
+        and user_id = #{userId,jdbcType=BIGINT}
+        and is_delete = 0
+        order by create_at desc, id desc
+    </select>
+
     <select id="countByReplyId" resultType="java.lang.Long">
         SELECT COUNT(*)
         FROM <include refid="table"/>

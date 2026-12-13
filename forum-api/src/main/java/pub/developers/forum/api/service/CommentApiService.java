@@ -5,6 +5,7 @@ import pub.developers.forum.api.model.ScrollPageResponseModel;
 import pub.developers.forum.api.request.comment.CommentCreateRequest;
 import pub.developers.forum.api.request.comment.CommentScrollPageRequest;
 import pub.developers.forum.api.response.comment.CommentAnchorContextResponse;
+import pub.developers.forum.api.response.comment.CommentPageListResponse;
 import pub.developers.forum.api.response.comment.CommentPageResponse;
 import pub.developers.forum.api.response.comment.UserCommentPageResponse;
 
@@ -21,9 +22,10 @@ public interface CommentApiService {
     ResultModel<CommentPageResponse> create(CommentCreateRequest request);
 
     /**
-     * 分页查询指定帖子的一级评论（offset + limit 滚动分页），每条一级评论随带 replies（截断预览，全量走 pageReplies）
+     * 评论列表（offset + limit 滚动分页），每条一级评论随带 replies（截断预览，全量走 pageReplies）；
+     * 帖子已被作者软删时进入墓碑模式（isPostsDeleted=true），comments 仅含登录用户本人的评论拍平条目
      */
-    ResultModel<ScrollPageResponseModel<CommentPageResponse>> page(Long postsId, CommentScrollPageRequest request);
+    ResultModel<CommentPageListResponse> page(Long postsId, CommentScrollPageRequest request);
 
     /**
      * 分页查询指定一级评论下的回复列表（offset + limit 滚动分页）

@@ -97,6 +97,11 @@ public class CommentRepositoryImpl implements CommentRepository {
     }
 
     @Override
+    public List<Comment> queryByPostsIdAndUserId(Long postsId, Long userId) {
+        return CommentTransfer.toComments(commentDAO.queryByPostsIdAndUserId(postsId, userId));
+    }
+
+    @Override
     public void deleteByPostsId(Long postsId) {
         commentDAO.deleteByPostsId(postsId);
     }

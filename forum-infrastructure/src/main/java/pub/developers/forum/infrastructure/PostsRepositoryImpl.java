@@ -47,12 +47,22 @@ public class PostsRepositoryImpl implements PostsRepository {
 
     @Override
     public List<Posts> queryPostsInIds(Set<Long> ids) {
-        List<PostsDO> postsDOS = postsDAO.queryInIds(ids);
+        return toPostsFillAuthor(postsDAO.queryInIds(ids));
+    }
+
+    @Override
+    public List<Posts> queryPostsInIdsIncludeDeleted(Set<Long> ids) {
+        return toPostsFillAuthor(postsDAO.queryInIdsIncludeDeleted(ids));
+    }
+
+    /**
+     * 批量拉作者用户信息后转领域实体：toPostsList 组装时按 authorId 匹配回填 author
+     */
+    private List<Posts> toPostsFillAuthor(List<PostsDO> postsDOS) {
         if (ObjectUtils.isEmpty(postsDOS)) {
             return new ArrayList<>();
         }
 
-        // 批量拉作者用户信息，toPostsList 组装时按 authorId 匹配回填 author
         Set<Long> authorIds = SafesUtil.ofList(postsDOS).stream()
                 .map(PostsDO::getAuthorId)
                 .filter(authorId -> !ObjectUtils.isEmpty(authorId))

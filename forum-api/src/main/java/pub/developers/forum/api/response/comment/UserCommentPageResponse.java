@@ -37,7 +37,7 @@ public class UserCommentPageResponse implements Serializable {
     /**被回复人（仅回复条目有值：楼中楼取 replyReplyId 作者，直接回一楼取楼主；一级评论恒为 null）*/
     private Commentator respondent;
 
-    /**所属帖子摘要（帖子已删除时为 null）*/
+    /**所属帖子摘要（帖子已软删时为坍缩版：id 为 null，title/headImg/作者三件套/createAt 保留）*/
     private PostsSummary posts;
 
     /**该评论条目被点赞数*/
@@ -72,6 +72,9 @@ public class UserCommentPageResponse implements Serializable {
         private String authorNickname;
 
         private String authorAvatar;
+
+        /**帖子创建时间*/
+        private Date createAt;
     }
 
 }

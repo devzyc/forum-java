@@ -33,6 +33,11 @@ public interface PostsDAO {
 
     List<PostsDO> queryInIds(@Param("ids") Set<Long> ids);
 
+    /**
+     * 同 queryInIds 但不过滤软删（is_delete=1 也在结果内），仅供用户评论列表坍缩摘要使用
+     */
+    List<PostsDO> queryInIdsIncludeDeleted(@Param("ids") Set<Long> ids);
+
     List<PostsDO> queryInIdsAndState(@Param("ids") Set<Long> ids, @Param("auditState") String auditState);
 
     void delete(Long id);

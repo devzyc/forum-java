@@ -6,6 +6,7 @@ import org.springframework.util.ObjectUtils;
 import pub.developers.forum.api.model.ScrollPageResponseModel;
 import pub.developers.forum.api.request.comment.CommentCreateRequest;
 import pub.developers.forum.api.response.comment.CommentAnchorContextResponse;
+import pub.developers.forum.api.response.comment.CommentPageListResponse;
 import pub.developers.forum.api.response.comment.CommentPageResponse;
 import pub.developers.forum.api.response.comment.UserCommentPageResponse;
 import pub.developers.forum.app.support.IsLogin;
@@ -107,16 +108,24 @@ public class CommentManager {
     }
 
     /**
-     * 分页查询指定帖子的一级评论（offset + limit 滚动分页）
+     * 评论列表：正常模式为指定帖子的一级评论分页（offset + limit 滚动分页），
      * offset/limit 已在 CommentScrollPageRequest 中静默归一化；数据拉空直接返回空列表不报错，
-     * 并发新增导致的条目重复由前端按 id 去重；每楼随带前 REPLY_PREVIEW_LIMIT 条回复预览与回复总数 replyCount
+     * 并发新增导致的条目重复由前端按 id 去重；每楼随带前 REPLY_PREVIEW_LIMIT 条回复预览与回复总数 replyCount。
+     * 帖子已被作者软删（或 id 无效）时进入墓碑模式：isPostsDeleted=true，comments 仅含当前登录用户本人
+     * 在该帖子下写过的全部评论（一级评论与楼中楼拍平，只带 id/content/createAt，无对话上下文与点赞态），
+     * 无分页语义（hasMore 恒 false）；游客返回空列表
      */
-    public ScrollPageResponseModel<CommentPageResponse> page(Long postsId, Integer offset, Integer limit) {
+    public CommentPageListResponse page(Long postsId, Integer offset, Integer limit) {
+        // 帖子不存在（已被作者软删或 id 无效）：墓碑模式，只还评论作者自己的 UGC 正文，不给对话上下文
+        if (ObjectUtils.isEmpty(postsRepository.get(postsId))) {
+            return buildTombstone(postsId);
+        }
+
         PageResult<Comment> pageResult = commentRepository.pageByOffset(offset, limit, postsId);
 
         List<Comment> firstFloorComments = SafesUtil.ofList(pageResult.getList());
         if (firstFloorComments.isEmpty()) {
-            return ScrollPageResponseModel.build(new ArrayList<>(), Boolean.FALSE);
+            return CommentPageListResponse.build(Boolean.FALSE, new ArrayList<>(), Boolean.FALSE);
         }
 
         // 本次返回条数达到 limit 视为后面可能还有数据，已到末尾则为 false
@@ -160,7 +169,29 @@ public class CommentManager {
             response.setReplyCount((long) repliesByFloor.getOrDefault(floorId, new ArrayList<>()).size());
         }
 
-        return ScrollPageResponseModel.build(responses, hasMore);
+        return CommentPageListResponse.build(Boolean.FALSE, responses, hasMore);
+    }
+
+    /**
+     * 墓碑模式列表组装：只取当前登录用户本人在该帖子下的全部评论（含楼中楼）拍平，仅 id/content/createAt；
+     * 游客或未写过评论时返回空列表
+     */
+    private CommentPageListResponse buildTombstone(Long postsId) {
+        User loginUser = LoginUserContext.getUser();
+        if (ObjectUtils.isEmpty(loginUser)) {
+            return CommentPageListResponse.build(Boolean.TRUE, new ArrayList<>(), Boolean.FALSE);
+        }
+
+        List<CommentPageResponse> responses = SafesUtil.ofList(commentRepository.queryByPostsIdAndUserId(postsId, loginUser.getId()))
+                .stream()
+                .map(comment -> CommentPageResponse.builder()
+                        .id(comment.getId())
+                        .content(comment.getContent())
+                        .createAt(comment.getCreateAt())
+                        .build())
+                .collect(Collectors.toList());
+
+        return CommentPageListResponse.build(Boolean.TRUE, responses, Boolean.FALSE);
     }
 
     /**
@@ -182,6 +213,8 @@ public class CommentManager {
     /**
      * 分页查询指定用户名下的全部评论（含一级评论与回复，offset + limit 滚动分页，create_at 倒序）
      * 每条目随带所属帖子摘要 posts 与被回复人 respondent（仅回复条目有值）；
+     * 存活帖子给全量摘要（含 id 与 createAt），帖子已被作者软删时给坍缩版摘要
+     * （id 为 null，title/headImg/作者三件套/createAt 保留，支撑用户回看自己 UGC 的上下文）；
      * 数据拉空直接返回空列表不报错，并发新增导致的条目重复由前端按 id 去重
      */
     public ScrollPageResponseModel<UserCommentPageResponse> pageByUser(Long userId, Integer offset, Integer limit) {
@@ -215,12 +248,15 @@ public class CommentManager {
         Map<Long, User> userMap = SafesUtil.ofList(userRepository.queryByIds(new ArrayList<>(userIds))).stream()
                 .collect(Collectors.toMap(User::getId, user -> user, (a, b) -> a));
 
-        // 所属帖子摘要补查（含封面与作者信息），已删除的帖子不出现在结果里，条目内 posts 置 null
+        // 所属帖子摘要补查（含封面与作者信息）：存活 Map 过滤软删，全量 Map 不过滤，
+        // 两张 Map 差集即为已删帖子，由 Transfer 回坍缩版摘要（id 为 null）
         Set<Long> postsIds = comments.stream().map(Comment::getPostsId).collect(Collectors.toSet());
         Map<Long, Posts> postsMap = SafesUtil.ofList(postsRepository.queryPostsInIds(postsIds)).stream()
                 .collect(Collectors.toMap(Posts::getId, posts -> posts, (a, b) -> a));
+        Map<Long, Posts> allPostsMap = SafesUtil.ofList(postsRepository.queryPostsInIdsIncludeDeleted(postsIds)).stream()
+                .collect(Collectors.toMap(Posts::getId, posts -> posts, (a, b) -> a));
 
-        List<UserCommentPageResponse> responses = CommentTransfer.toUserCommentPageResponses(comments, userMap, targetMap, postsMap);
+        List<UserCommentPageResponse> responses = CommentTransfer.toUserCommentPageResponses(comments, userMap, targetMap, postsMap, allPostsMap);
 
         fillUserCommentLikeState(responses);
 

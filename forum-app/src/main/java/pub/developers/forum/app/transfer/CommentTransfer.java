@@ -89,12 +89,15 @@ public class CommentTransfer {
     /**
      * 用户评论列表条目组装：被回复目标与帖子摘要由调用方批量补查后以 Map 传入，
      * respondent 楼中楼取 replyReplyId 作者、直接回一楼取楼主，与前端展示语义一致；
-     * 匹配不到的帖子摘要（已删除）置 null，用户脏数据同 buildCommentator 口径返回 null
+     * 存活帖子给全量摘要（含 id 与 createAt）；帖子已软删时给坍缩版摘要
+     * （id 置 null，title/headImg/作者三件套/createAt 保留，支撑用户回看自己 UGC 的上下文）；
+     * 两张 Map 里都匹配不到的帖子（脏数据）摘要置 null，用户脏数据同 buildCommentator 口径返回 null
      */
     public static List<UserCommentPageResponse> toUserCommentPageResponses(List<Comment> comments,
                                                                           Map<Long, User> userMap,
                                                                           Map<Long, Comment> targetMap,
-                                                                          Map<Long, Posts> postsMap) {
+                                                                          Map<Long, Posts> postsMap,
+                                                                          Map<Long, Posts> allPostsMap) {
         return SafesUtil.ofList(comments).stream().map(comment -> {
             Long targetId = ObjectUtils.isEmpty(comment.getReplyReplyId())
                     ? comment.getReplyId()
@@ -112,7 +115,22 @@ public class CommentTransfer {
                         .authorId(posts.getAuthorId())
                         .authorNickname(ObjectUtils.isEmpty(postsAuthor) ? null : postsAuthor.getNickname())
                         .authorAvatar(ObjectUtils.isEmpty(postsAuthor) ? null : postsAuthor.getAvatar())
+                        .createAt(posts.getCreateAt())
                         .build();
+            } else {
+                // 存活 Map 查不到时再查含已删的 Map：查到即为软删帖子，回坍缩版摘要（不带 id），仍查不到才是脏数据
+                Posts deletedPosts = ObjectUtils.isEmpty(allPostsMap) ? null : allPostsMap.get(comment.getPostsId());
+                if (!ObjectUtils.isEmpty(deletedPosts)) {
+                    User postsAuthor = deletedPosts.getAuthor();
+                    postsSummary = UserCommentPageResponse.PostsSummary.builder()
+                            .title(deletedPosts.getTitle())
+                            .headImg(deletedPosts.getHeadImg())
+                            .authorId(deletedPosts.getAuthorId())
+                            .authorNickname(ObjectUtils.isEmpty(postsAuthor) ? null : postsAuthor.getNickname())
+                            .authorAvatar(ObjectUtils.isEmpty(postsAuthor) ? null : postsAuthor.getAvatar())
+                            .createAt(deletedPosts.getCreateAt())
+                            .build();
+                }
             }
 
             return UserCommentPageResponse.builder()

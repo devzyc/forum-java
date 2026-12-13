@@ -31,6 +31,12 @@ public interface CommentRepository {
      */
     PageResult<Comment> pageByUserId(Integer offset, Integer limit, Long userId);
 
+    /**
+     * 指定用户在指定帖子下的全部评论（含一级评论与楼中楼），create_at 倒序，仅未删除；
+     * 评论列表接口墓碑模式（帖子已被作者软删）的数据源
+     */
+    List<Comment> queryByPostsIdAndUserId(Long postsId, Long userId);
+
     void deleteByPostsId(Long postsId);
 
     List<Comment> queryInIds(Set<Long> ids);

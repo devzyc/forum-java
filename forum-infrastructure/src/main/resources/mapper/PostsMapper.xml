@@ -170,6 +170,7 @@
         SELECT <include refid="all_column"/>
         FROM <include refid="table_name"/>
         where id = #{id}
+        and is_delete = 0
     </select>
 
     <update id="increaseComments">
@@ -197,6 +198,17 @@
         <foreach collection="ids" item="id" open="(" separator="," close=")">
             #{id}
         </foreach>
+        and is_delete = 0
+    </select>
+
+    <!-- 同 queryInIds 但不过滤软删：用户评论列表的坍缩摘要需要拿到已删帖子的标题/封面/作者/创建时间 -->
+    <select id="queryInIdsIncludeDeleted" resultMap="resultMap">
+        select <include refid="all_column"/>
+        from <include refid="table_name"/>
+        where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
     </select>
 
     <select id="queryInIdsAndState" resultMap="resultMap">
@@ -207,10 +219,13 @@
             #{id}
         </foreach>
         and audit_state = #{auditState}
+        and is_delete = 0
     </select>
 
+    <!-- 帖子删除为软删（is_delete=1）：保留记录以支撑墓碑模式下评论 UGC 的归属查询 -->
     <delete id="delete">
-        delete from <include refid="table_name"/>
+        update <include refid="table_name"/>
+        set is_delete = 1
         where id = #{id}
     </delete>
 
@@ -231,6 +246,7 @@
         from <include refid="table_name"/>
         where author_id = #{authorId}
         and audit_state = #{auditState}
+        and is_delete = 0
     </select>
 
 </mapper>

@@ -6,6 +6,7 @@ import pub.developers.forum.api.model.ScrollPageResponseModel;
 import pub.developers.forum.api.request.comment.CommentCreateRequest;
 import pub.developers.forum.api.request.comment.CommentScrollPageRequest;
 import pub.developers.forum.api.response.comment.CommentAnchorContextResponse;
+import pub.developers.forum.api.response.comment.CommentPageListResponse;
 import pub.developers.forum.api.response.comment.CommentPageResponse;
 import pub.developers.forum.api.response.comment.UserCommentPageResponse;
 import pub.developers.forum.api.service.CommentApiService;
@@ -35,7 +36,7 @@ public class CommentApiServiceImpl implements CommentApiService {
     }
 
     @Override
-    public ResultModel<ScrollPageResponseModel<CommentPageResponse>> page(Long postsId, CommentScrollPageRequest request) {
+    public ResultModel<CommentPageListResponse> page(Long postsId, CommentScrollPageRequest request) {
         CheckUtil.checkParamToast(postsId, "postsId");
 
         return ResultModelUtil.success(commentManager.page(postsId, request.getOffset(), request.getLimit()));

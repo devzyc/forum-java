@@ -89,6 +89,10 @@ public abstract class AbstractPostsManager {
         return PostsTransfer.toPostsVOs(pageResult.getList(), comments);
     }
 
+    /**
+     * 删除帖子（软删，posts.is_delete = 1）：标签映射、收藏、搜索索引、站内信等关联数据照常清理；
+     * 评论不连带处理——评论生命周期与帖子解耦，评论作者 UGC 由评论列表接口的墓碑模式继续可见
+     */
     @IsLogin
     @Transactional
     public void delete(Long id) {
@@ -97,7 +101,6 @@ public abstract class AbstractPostsManager {
         CheckUtil.isFalse(LoginUserContext.getUser().getId().equals(basePosts.getAuthorId()), ErrorCodeEn.POSTS_NOT_EXIST);
 
         tagRepository.deletePostsMapping(id);
-        commentRepository.deleteByPostsId(id);
         postsRepository.delete(id);
         EventBus.emit(EventBus.Topic.POSTS_DELETE, basePosts);
     }
