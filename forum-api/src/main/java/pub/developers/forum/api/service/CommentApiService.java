@@ -23,7 +23,7 @@ public interface CommentApiService {
 
     /**
      * 评论列表（offset + limit 滚动分页），每条一级评论随带 replies（截断预览，全量走 pageReplies）；
-     * 帖子已被作者软删时进入墓碑模式（isPostsDeleted=true），comments 仅含登录用户本人的评论拍平条目
+     * 帖子已被作者软删时进入墓碑模式（isPostsDeleted=true），list 仅含登录用户本人的评论拍平条目
      */
     ResultModel<CommentPageListResponse> page(Long postsId, CommentScrollPageRequest request);
 

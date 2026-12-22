@@ -111,7 +111,7 @@ public class CommentManager {
      * 评论列表：正常模式为指定帖子的一级评论分页（offset + limit 滚动分页），
      * offset/limit 已在 CommentScrollPageRequest 中静默归一化；数据拉空直接返回空列表不报错，
      * 并发新增导致的条目重复由前端按 id 去重；每楼随带前 REPLY_PREVIEW_LIMIT 条回复预览与回复总数 replyCount。
-     * 帖子已被作者软删（或 id 无效）时进入墓碑模式：isPostsDeleted=true，comments 仅含当前登录用户本人
+     * 帖子已被作者软删（或 id 无效）时进入墓碑模式：isPostsDeleted=true，list 仅含当前登录用户本人
      * 在该帖子下写过的全部评论（一级评论与楼中楼拍平，只带 id/content/createAt，无对话上下文与点赞态），
      * 无分页语义（hasMore 恒 false）；游客返回空列表
      */

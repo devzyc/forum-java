@@ -57,7 +57,7 @@ public class ArticleRestController {
      * offset 默认 0、负数静默纠正为 0；limit 默认 10、上限 50，越界直接截断为 50
      * 每楼随带 replies 回复预览（前 5 条，时间正序）与 replyCount 回复总数；更多回复走 GET /comment-rest/{commentId}/replies
      * 数据拉空时返回空列表 + hasMore=false 不报错；并发新增导致的重复条目由前端按 id 自行去重
-     * 帖子已被作者软删时进入墓碑模式：isPostsDeleted=true，comments 仅含登录用户本人写过的评论拍平条目
+     * 帖子已被作者软删时进入墓碑模式：isPostsDeleted=true，list 仅含登录用户本人写过的评论拍平条目
      */
     @GetMapping("/comments/{articleId}")
     public ResultModel<CommentPageListResponse> getArticleComments(

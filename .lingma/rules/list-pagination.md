@@ -7,7 +7,7 @@ glob:
   - "forum-api/src/main/java/pub/developers/forum/api/model/**/*.java"
   - "forum-infrastructure/src/main/java/**/*.java"
 ---
-<!-- 列表接口分页规范：2026-12-12 已完成存量 C 端接口全量迁移（offset+limit 滚动分页），仅 admin 管理后台接口保留 pageNumber/pageSize 页码模式；Controller + API 模型 + 持久化层生效 -->
+<!-- 列表接口分页规范：2026-12-12 已完成存量 C 端接口全量迁移（offset+limit 滚动分页），仅 admin 管理后台接口保留 pageNumber/pageSize 页码模式；2026-12-22 固化与小程序前端的出参命名约定（data/list/hasMore/禁令/hasMore 口径）；Controller + API 模型 + 持久化层生效 -->
 
 # 列表接口分页规范（offset + limit）
 
@@ -27,11 +27,45 @@ glob:
 
 ## 响应结构约定
 
+### 根结构（所有接口，无例外）
+
+- 统一走 `ResultModel<T>` 包装，根 JSON 固定四节点，**新接口不得自造根结构**：
+  ```json
+  { "code": 200, "message": "success", "success": true, "data": {} }
+  ```
+- `success`：布尔，成功与否的唯一判据（前端不看 HTTP 状态码判业务成败）。
+- `code`：业务码，成功为 200，失败时给前端细分错误码。
+- `message`：失败提示文案，前端可直接 toast。
+- `data`：业务数据，可以是对象或数组。
+
+### 分页列表出参（data 层）
+
 - 通用响应模型 `ScrollPageResponseModel<T>`，结构固定为 `list` + `hasMore`：
   ```json
   { "code": 200, "data": { "list": [ ... ], "hasMore": true } }
   ```
-- `hasMore`（Boolean，必填）：本次返回条数达到 `limit` 即 `true`（后面可能还有数据），否则 `false`（含拉空）。
+- **条目数组恒叫 `list`**：不随业务实体改名，不叫 `comments` / `articles` / `records` / `rows` / `items`（2026-12-22 评论列表接口 `CommentPageListResponse` 的 `comments` 已按此改名 `list`）。
+- `hasMore`（Boolean，必填）：是否还有下一页。本次返回条数达到 `limit` 即 `true`（后面可能还有数据），否则 `false`（含拉空）。
+
+### 出参命名禁令
+
+- **不得下发 `total` / `pageCount` / `pageNum` / `pageSize`**：前端判取尽只认 `hasMore`，下发多余字段只会让两边口径分叉（admin 页码模式接口除外，见适用边界）。
+- 需要附加业务字段时（如评论列表的 `isPostsDeleted`），放在 `data` 里与 `list` / `hasMore` **平级**，不得替换或改写这两个名字。
+- 非分页形态的特殊出参（如锚定上下文 `CommentAnchorContextResponse` 的 floor/replies/targetIndex）不纳入分页包装，叶子字段命名自定；分页外层固化节点（data/list/hasMore）仍按本规范。
+
+### hasMore 口径（最易写错）
+
+- `hasMore = false` 必须覆盖两种"取尽"：
+  1. 本页返回条数**小于** `limit` → 后面没数据了。
+  2. 本页返回条数**恰好等于** `limit` 但后面确实没数据了 → 也是取尽。
+- 只按第 1 条判会让"总数恰好是 limit 整数倍"的场景多发一次空页请求。前端能容忍空列表页（拿到空 `list` + `hasMore: false` 就停），但每次都白跑一次请求。
+- **推荐实现**：SQL 多取一条（`limit + 1`），返回前判断、把多取的那条丢掉，`hasMore` 就是"多取的那条存在吗"。存量实现是"达到 limit 即 true"，新建接口建议按 limit+1 口径。
+
+### 条目通用字段
+
+- 条目主键恒叫 `id`，类型 number。
+- 时间字段与前端约定为 ISO8601 UTC 字符串（`2026-12-22T10:00:00+00:00` 这种），不下发毫秒时间戳，前端统一走一个格式化入口；存量接口时间字段（`createAt` 为 Date 毫秒时间戳）未迁移，新接口落码前先与前端确认口径。
+- 计数类字段（浏览数、点赞数、评论数）恒用非负整数，0 就是 0，不得用 null 表示"没有"。
 
 ## 边界与逻辑（硬约束）
 
