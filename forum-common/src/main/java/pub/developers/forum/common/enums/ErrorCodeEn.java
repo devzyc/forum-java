@@ -31,12 +31,11 @@ public enum ErrorCodeEn {
 
     USER_NOT_LOGIN(8998, "用户未登陆"),
     USER_NOT_EXIST(7996, "用户不存在"),
-    // 原先使用 7992，与 USER_LOGIN_PWD_ERROR 重码（同为 80007992），前端无法区分"邮箱已存在"与"密码错误"，故挪至本段空闲的 7986
+    // 原先使用 7992，与 USER_LOGIN_PWD_ERROR 重码，前端无法区分"邮箱已存在"与"密码错误"，故挪至本段空闲的 7986
     USER_REGISTER_EMAIL_IS_EXIST(7986, "注册邮箱已存在"),
     USER_LOGIN_PWD_ERROR(7992, "登录密码错误"),
     USER_OLD_PASSWORD_ERROR(7991, "旧密码错误"),
     USER_ROLE_NOT_EXIST(7990, "用户角色不存在"),
-    USER_SEX_NOT_EXIST(7989, "用户性别不存在"),
     USER_TOKEN_INVALID(7988, "token 无效"),
     USER_STATE_IS_DISABLE(7987, "用户已被禁用"),
 
@@ -47,15 +46,17 @@ public enum ErrorCodeEn {
     POSTS_SELF_LIKE_NOT_ALLOWED(7984, "不能给自己的文章点赞"),
 
     COMMENT_NOT_EXIST(1504, "评论不存在"),
-    COMMENT_POSTS_NOT_EXIST(1504, "评论帖子不存在"),
+    // 原先使用 1504，与 COMMENT_NOT_EXIST 重码，前端无法区分"评论不存在"与"评论归属帖子不匹配"，故挪至 1506
+    COMMENT_POSTS_NOT_EXIST(1506, "评论帖子不存在"),
     COMMENT_CONTENT_TOO_LONG(1505, "评论内容过长，最多 1000 字"),
     // 自赞拦截：评论作者本人对自己的评论条目点赞，前端据此提示"不能给自己点赞"
     COMMENT_SELF_LIKE_NOT_ALLOWED(7983, "不能给自己的评论点赞"),
 
-    TAG_NOT_MATCH_DOMAIN(7997, "所选标签与当前领域不匹配"),
-    TAG_IS_EXIST(7989, "标签已存在"),
-    TAG_NOT_EMPTY(7997, "标签不能为空"),
-    TAG_NOT_EXIST(7996, "标签不存在"),
+    // 标签段原先与用户段撞码（TAG_NOT_EXIST=7996、TAG_NOT_EMPTY=7997、TAG_IS_EXIST=7989），归位到本段空闲号 7980~7982；
+    // TAG_NOT_MATCH_DOMAIN（原 7997）为无引用死枚举已删除
+    TAG_NOT_EMPTY(7981, "标签不能为空"),
+    TAG_NOT_EXIST(7980, "标签不存在"),
+    TAG_IS_EXIST(7982, "标签已存在"),
     TAG_COUNT_EXCEED_LIMIT(7985, "标签数量超过上限，单篇文章最多 20 个"),
 
     MESSAGE_SYSTEM_MAIL_SEND_FAIL(6999, "系统邮件发送失败"),
@@ -81,7 +82,8 @@ public enum ErrorCodeEn {
     private String message;
 
     ErrorCodeEn(Integer code, String message) {
-        this.code = 8000_0000 + code;
+        // code 即对外返回的业务错误码（四位语义码），不再叠加 8000_0000 偏移
+        this.code = code;
         this.message = message;
     }
 

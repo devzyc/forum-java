@@ -32,7 +32,7 @@
 | token 产生 | `StringUtil.generateUUID()` | **不变** |
 | 服务端会话存储 | `CacheService` / `DbCacheServiceImpl`，两条 key：`token→user`、`uid→token` | **不变** |
 | 会话有效期 | 硬编码 7 天、绝对过期（改一处要重新编译部署） | 配置化 + **滑动窗口**：空闲满 1 天才失效 |
-| 失效信号 | HTTP 200 + `code:80008998` 或 `80007988`（两个魔数，前端要都认） | **HTTP 401**（body 结构保留 `code` 作二级判据） |
+| 失效信号 | HTTP 200 + `code:8998` 或 `7988`（两个魔数，前端要都认） | **HTTP 401**（body 结构保留 `code` 作二级判据） |
 | 权限不足 | 与"未登录"混在同一处理路径 | **HTTP 403**，与"未登录"严格分离 |
 | 取值入口 | Cookie → Header → Query 三级兜底 | Header → Query 两级（**删除 Cookie 分支**） |
 | Controller 样板 | 每方法手写 `request.setAttribute("token", cookieGetSid(request))`，全项目 19 处（另 1 处在拦截器里） | 全部删除，由拦截器统一注入一次 |
@@ -63,16 +63,16 @@ token: <登录接口返回的 data 字符串>
 
 ### 3.2 错误码映射表
 
-`ErrorCodeEn` 构造器带 `8000_0000` 偏移，真实码为 8 位。
+`ErrorCodeEn` 的 code 即对外返回的业务错误码（四位语义码，2026-12 起去掉 `8000_0000` 偏移，不再出 8 位码）。
 
-| 枚举 | 真实 code | message | HTTP 状态码 |
+| 枚举 | code | message | HTTP 状态码 |
 |---|---|---|---|
-| `USER_NOT_LOGIN` | `80008998` | 用户未登陆 | **401** |
-| `USER_TOKEN_INVALID` | `80007988` | token 无效 | **401** |
-| `COMMON_TOKEN_NO_PERMISSION` | `80008996` | 无操作权限 | **403** |
-| `NO_PERMISSION` | `80009993` | 无操作权限 | **403** |
-| 其余业务失败 | `8000xxxx` | 各自文案 | **200** |
-| 未知异常 | `80009999` | 系统异常 | **200** |
+| `USER_NOT_LOGIN` | `8998` | 用户未登陆 | **401** |
+| `USER_TOKEN_INVALID` | `7988` | token 无效 | **401** |
+| `COMMON_TOKEN_NO_PERMISSION` | `8996` | 无操作权限 | **403** |
+| `NO_PERMISSION` | `9993` | 无操作权限 | **403** |
+| 其余业务失败 | `xxxx` | 各自文案 | **200** |
+| 未知异常 | `9999` | 系统异常 | **200** |
 
 ### 3.3 场景 A：注册与登录
 
@@ -106,10 +106,10 @@ Header: token: <本地 storage 的值>
   "createAt":"2026-01-01 10:00:00","lastLoginTime":"2026-11-01 09:00:00"}}
 
 失效 → HTTP 401
-{"code":80008998,"message":"用户未登陆","success":false,"data":null}
+{"code":8998,"message":"用户未登陆","success":false,"data":null}
 ```
 
-实现说明：`current` 不再把 token 当入参传给 `info(token)`，而是改走 `UserApiService.current()` → `UserManager.current()`（标了 `@IsLogin`），从登录上下文取用户。好处有二：不带 token、带过期 token、带乱填 token 三种情况**统一收敛到 `80008998`**（前端只认一个码），且省掉每请求一次重复的缓存查用户 + JSON 反序列化。
+实现说明：`current` 不再把 token 当入参传给 `info(token)`，而是改走 `UserApiService.current()` → `UserManager.current()`（标了 `@IsLogin`），从登录上下文取用户。好处有二：不带 token、带过期 token、带乱填 token 三种情况**统一收敛到 `8998`**（前端只认一个码），且省掉每请求一次重复的缓存查用户 + JSON 反序列化。
 
 策略：`App.onShow` 调一次，成功则把 `data`（含 `id`）存入全局 store。
 
@@ -121,8 +121,8 @@ Header: token: <本地 storage 的值>
 POST /user-rest/follow/{followed}
 Header: token: <token>
 → 成功        200  {"code":200,"success":true,"data":null}
-→ 未登录/失效  401  {"code":80008998,"message":"用户未登陆","success":false}
-→ 非管理员     403  {"code":80008996,"message":"无操作权限","success":false}
+→ 未登录/失效  401  {"code":8998,"message":"用户未登陆","success":false}
+→ 非管理员     403  {"code":8996,"message":"无操作权限","success":false}
 ```
 
 前端不为这类接口写任何登录判断，401/403 由封装层统一兜住。
@@ -165,7 +165,7 @@ formData: { file: <图片> }
 
 - `wx.uploadFile` 支持 `header`，与 `wx.request` 共用注入逻辑。
 - **`wx.uploadFile` 返回的 `res.data` 是字符串**，必须 `JSON.parse` 后才能读 `success` / `code`。
-- 类型白名单：`png/jpeg/jpg/ico/gif/bmp/svg`，其余返回 `80004997`。
+- 类型白名单：`png/jpeg/jpg/ico/gif/bmp/svg`，其余返回 `4997`。
 
 ---
 
@@ -177,7 +177,7 @@ formData: { file: <图片> }
 | 2 | `forum-portal/.../support/WebConst.java` | 删除 `COOKIE_SID_KEY` | 清理 |
 | 3 | `forum-portal/.../support/GlobalViewInterceptor.java` | `preHandle` 统一 `request.setAttribute("token", sid)`；删除 `postHandle` 中的 Thymeleaf 死代码，**清理逻辑搬到 `afterCompletion`** | 核心 |
 | 4 | **新增** `forum-portal/.../support/TokenResultStatusAdvice.java` | `ResponseBodyAdvice`：按最终响应体 code 注入 401 / 403 | 核心 |
-| 5 | `forum-facade/.../aspect/ExceptionHandlerAndLogAspect.java` | `80008998` / `80007988` 日志降级，避免刷爆 `/opt/logs/forum-java` | 加固 |
+| 5 | `forum-facade/.../aspect/ExceptionHandlerAndLogAspect.java` | `8998` / `7988` 日志降级，避免刷爆 `/opt/logs/forum-java` | 加固 |
 | 6 | `forum-facade/.../aspect/LoginUserAspect.java` | 缓存命中后调 `cacheService.renew(...)` 做滑动续期 | 核心 |
 | 7 | `forum-app/.../manager/AbstractLoginManager.java` | TTL 从硬编码常量改为 `@Value` 注入；续期保持两条 key 成对操作 | 核心 |
 | 8 | `forum-domain/.../service/CacheService.java` + `forum-infrastructure/.../cache/DbCacheServiceImpl.java` | 新增 `renew(bizType, key)`（时长不再由调用方传，改为 `StringValue` 新增 `seconds` 字段自描述）；阈值判断与"不复活已过期"逻辑全部内置于 impl | 核心 |
@@ -285,16 +285,16 @@ Controller: 帖子详情正常返回 200 数据
 |---|---|---|
 | 1 | `login` → 200，`data` 为 32 位 UUID；**响应头无 `Set-Cookie`** | ✅ |
 | 2 | 带 `token` 头调 `current` → 200 + `id` | ✅ |
-| 3 | 删 `token` 头 / 乱填 token 调 `current` → **401** + `{code:80008998}`，body 仍是 `ResultModel`（不是 `/error` 形状） | ✅ |
+| 3 | 删 `token` 头 / 乱填 token 调 `current` → **401** + `{code:8998}`，body 仍是 `ResultModel`（不是 `/error` 形状） | ✅ |
 | 4 | **乱填 token 调游客接口 `/article-rest/{id}` → 仍 200 正常数据，未被污染成 401** ← 5.1 回归 | ✅ |
 | 5 | `@IsLogin` 接口未登录 → 401 | ✅（`/user-rest/follow/1`） |
 | 6 | 普通用户调 admin 接口 → 403 | ⚪ 未验证：瘦身删掉页面控制器后，**当前没有可达的 admin REST 入口**，403 映射作为能力保留 |
 | 7 | `logout` → 200，随后原 token 调 `current` → 401；无 token 调 `logout` → 幂等 200 | ✅ |
-| 8 | 重复邮箱注册 → `80007986`（与登录密码错误的 `80007992` 不再同码） | ✅ |
+| 8 | 重复邮箱注册 → `7986`（与登录密码错误的 `7992` 不再同码） | ✅ |
 | 9 | Query 参数 `?token=` 通道可用 | ✅ |
 | 10 | **滑动续期**：每 40 秒调一次，`current` 持续 200；`forum_cache` 里该行 `expire` 依次为 …507 / …547 / …587（每次 +40s，确实在滚动）；停止 80 秒 → 401，条目被 5 秒清扫任务删干净 | ✅ |
 | 11 | `forum_cache` 中 `USER_LOGIN_TOKEN` 行数不单调增长（登出后只剩改造前已存在的 uid=5 会话 2 行，无测试残留） | ✅ |
-| 12 | 一批 401 后日志不刷屏：会话失效只打一行 `session invalid. api=…#info. code=80007988. cost=0ms`，不再转储完整参数与结果 | ✅ |
+| 12 | 一批 401 后日志不刷屏：会话失效只打一行 `session invalid. api=…#info. code=7988. cost=0ms`，不再转储完整参数与结果 | ✅ |
 | 13 | 被丢弃的注册 token 调 `current` → 401（单会话下 `deleteLoginUser` 已把它连带清掉，无幽灵会话） | ✅ |
 
 小程序（待前端接入）：
@@ -381,7 +381,7 @@ if (pm.response.code === 401 && !pm.request._retriedForExpiredToken) {
 | `forum_opt_log` 注册记录 | `OptLog.createUserRegisterRecordLog()` | 同上（此处本是加盐 MD5，顺手一并掩码） |
 | 登录缓存 JSON | `AbstractLoginManager.cacheLoginUser()` | **保持原样、绝不能掩码**：`updatePwd` 校验旧密码依赖反序列化出的 `user.password` |
 
-实测验收（本地起服务）：注册/登录/改密全链路后，stdout 中密码金丝串 0 命中，切面 params 与 `forum_opt_log` 三行 content 均为 `"password":"***"`；改密后新密码登录 200、`/user-rest/current` 200、旧密码登录 80007992，功能无回归。
+实测验收（本地起服务）：注册/登录/改密全链路后，stdout 中密码金丝串 0 命中，切面 params 与 `forum_opt_log` 三行 content 均为 `"password":"***"`；改密后新密码登录 200、`/user-rest/current` 200、旧密码登录 7992，功能无回归。
 
 ### 10.2 上传接口先传文件、后校登录（决策：不修）
 

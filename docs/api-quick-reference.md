@@ -63,7 +63,7 @@ curl -s "http://127.0.0.1:8080/comment-rest/24/context?postsId=26&offset=0&limit
 # 一级楼目标：floor 即目标自己，replies 为空数组，targetIndex 为 null
 ```
 
-要点：`offset/limit` 滚动分页与 `GET /comment-rest/{commentId}/replies` 排序口径完全一致（create_at + id 正序），两段可直接拼接；`postsId` 可选携带，不匹配返回 `80001504 评论帖子不存在`，目标已删除/不存在统一返回 `评论不存在`。
+要点：`offset/limit` 滚动分页与 `GET /comment-rest/{commentId}/replies` 排序口径完全一致（create_at + id 正序），两段可直接拼接；`postsId` 可选携带，不匹配返回 `1506 评论帖子不存在`，目标已删除/不存在统一返回 `评论不存在`。
 
 ---
 
