@@ -38,9 +38,4 @@ public class TagDO extends BaseDO {
      */
     private Long creatorId;
 
-    /**
-     * 审核状态
-     */
-    private String auditState;
-
 }

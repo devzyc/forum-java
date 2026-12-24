@@ -12,7 +12,7 @@ import pub.developers.forum.app.support.IsLogin;
 import pub.developers.forum.app.support.LoginUserContext;
 import pub.developers.forum.app.support.PageUtil;
 import pub.developers.forum.app.transfer.ConfigTransfer;
-import pub.developers.forum.common.enums.AuditStateEn;
+import pub.developers.forum.common.enums.ConfigStateEn;
 import pub.developers.forum.common.enums.ErrorCodeEn;
 import pub.developers.forum.common.enums.UserRoleEn;
 import pub.developers.forum.common.model.PageResult;
@@ -57,7 +57,7 @@ public class ConfigManager {
         Config config = configRepository.get(request.getId());
         CheckUtil.isEmpty(config, ErrorCodeEn.CONFIG_NOT_EXIST);
 
-        config.setState(request.getIs() ? AuditStateEn.PASS : AuditStateEn.REJECT);
+        config.setState(request.getIs() ? ConfigStateEn.PASS : ConfigStateEn.REJECT);
         configRepository.update(config);
     }
 

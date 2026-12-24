@@ -1,7 +1,6 @@
 package pub.developers.forum.app.manager;
 
 import org.springframework.stereotype.Component;
-import org.springframework.util.ObjectUtils;
 import pub.developers.forum.api.model.PageRequestModel;
 import pub.developers.forum.api.model.PageResponseModel;
 import pub.developers.forum.api.model.ScrollPageResponseModel;
@@ -13,7 +12,6 @@ import pub.developers.forum.api.vo.PostsVO;
 import pub.developers.forum.app.support.IsLogin;
 import pub.developers.forum.app.support.PageUtil;
 import pub.developers.forum.app.transfer.TagTransfer;
-import pub.developers.forum.common.enums.AuditStateEn;
 import pub.developers.forum.common.enums.ErrorCodeEn;
 import pub.developers.forum.common.enums.UserRoleEn;
 import pub.developers.forum.common.model.PageResult;
@@ -57,19 +55,18 @@ public class TagManager extends AbstractPostsManager {
     }
 
     public List<TagQueryResponse> queryAll() {
-        return TagTransfer.toTagQueryAllResponses(tagRepository.queryByState(AuditStateEn.PASS));
+        return TagTransfer.toTagQueryAllResponses(tagRepository.query(Tag.builder().build()));
     }
 
     public List<TagQueryResponse> queryInIds(Set<Long> ids) {
         List<Tag> tags = tagRepository.queryByIds(ids);
 
-        return TagTransfer.toTagQueryAllResponses(SafesUtil.ofList(tags).stream()
-                .filter(tag -> AuditStateEn.PASS.equals(tag.getAuditState()))
-                .collect(Collectors.toList()));
+        return TagTransfer.toTagQueryAllResponses(tags);
     }
 
     public TagQueryResponse getByName(String name) {
-        Tag tag = tagRepository.getByNameAndState(name, AuditStateEn.PASS);
+        List<Tag> tags = tagRepository.query(Tag.builder().name(name).build());
+        Tag tag = SafesUtil.ofList(tags).isEmpty() ? null : tags.get(0);
         CheckUtil.isEmpty(tag, ErrorCodeEn.TAG_NOT_EXIST);
 
         return TagTransfer.toTagQueryAllResponse(tag);
@@ -102,9 +99,6 @@ public class TagManager extends AbstractPostsManager {
                 .name(tagPageRequest.getName())
                 .description(tagPageRequest.getDescription())
                 .build();
-        if (!ObjectUtils.isEmpty(tagPageRequest.getAuditState())) {
-            tag.setAuditState(AuditStateEn.getEntity(tagPageRequest.getAuditState()));
-        }
 
         PageResult<Tag> pageResult = tagRepository.page(PageUtil.buildPageRequest(pageRequestModel, tag));
 
@@ -120,7 +114,7 @@ public class TagManager extends AbstractPostsManager {
     }
 
     public List<TagQueryResponse> queryAllRef() {
-        List<Tag> tags = tagRepository.queryByState(AuditStateEn.PASS);
+        List<Tag> tags = tagRepository.query(Tag.builder().build());
         List<Tag> cacheTags = SafesUtil.ofList(tags).stream().filter(tag -> tag.getRefCount() > 0).collect(Collectors.toList());
 
         return TagTransfer.toTagQueryAllResponses(cacheTags);

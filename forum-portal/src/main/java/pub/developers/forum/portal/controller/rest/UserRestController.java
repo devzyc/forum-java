@@ -148,7 +148,6 @@ public class UserRestController {
      * 获取指定用户的文章列表 REST API（offset + limit 滚动分页）
      * offset 默认 0、负数静默纠正为 0；limit 默认 10、上限 50，越界直接截断为 50
      * 数据拉空返回空列表 + hasMore=false 不报错
-     * 游客/查他人仅返回审核通过的文章；登录用户查自己（uid 与登录态一致）额外带出待审核/被驳回的文章
      */
     @GetMapping("/articles/{uid}")
     public ResultModel<ScrollPageResponseModel<ArticleUserPageResponse>> getUserArticles(

@@ -6,7 +6,6 @@ import com.google.common.collect.Sets;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.ObjectUtils;
-import pub.developers.forum.common.enums.AuditStateEn;
 import pub.developers.forum.common.enums.ErrorCodeEn;
 import pub.developers.forum.common.exception.BizException;
 import pub.developers.forum.common.model.PageRequest;
@@ -63,7 +62,6 @@ public class TagRepositoryImpl extends AbstractPostsRepository implements TagRep
                 .description(tag.getDescription())
                 .groupName(tag.getGroupName())
                 .name(tag.getName())
-                .auditState(ObjectUtils.isEmpty(tag.getAuditState()) ? null : tag.getAuditState().getValue())
                 .creatorId(tag.getCreatorId())
                 .refCount(tag.getRefCount())
                 .build();
@@ -75,13 +73,6 @@ public class TagRepositoryImpl extends AbstractPostsRepository implements TagRep
     @Override
     public List<Tag> queryByIds(Set<Long> ids) {
         return TagTransfer.toTags(tagDAO.queryInIds(ids));
-    }
-
-    @Override
-    public List<Tag> queryByState(AuditStateEn auditState) {
-        return TagTransfer.toTags(tagDAO.query(TagDO.builder()
-                .auditState(auditState.getValue())
-                .build()));
     }
 
     @Override
@@ -105,19 +96,6 @@ public class TagRepositoryImpl extends AbstractPostsRepository implements TagRep
     }
 
     @Override
-    public Tag getByNameAndState(String name, AuditStateEn pass) {
-        List<TagDO> tagDOS = tagDAO.query(TagDO.builder()
-                .auditState(pass.getValue())
-                .name(name)
-                .build());
-        if (ObjectUtils.isEmpty(tagDOS)) {
-            return null;
-        }
-
-        return TagTransfer.toTag(tagDOS.get(0));
-    }
-
-    @Override
     public PageResult<Posts> pagePostsByOffset(Integer offset, Integer limit, Long tagId) {
         return pagePostsByTagIdsByOffset(offset, limit, Sets.newHashSet(tagId));
     }
@@ -131,7 +109,7 @@ public class TagRepositoryImpl extends AbstractPostsRepository implements TagRep
         Set<Long> postsIds = new HashSet<>();
         SafesUtil.ofList(tagPostsMappingDOS).forEach(tagPostsMappingDO -> postsIds.add(tagPostsMappingDO.getPostsId()));
 
-        return basePagePostsByOffset(new ArrayList<>(postsIds), AuditStateEn.PASS);
+        return basePagePostsByOffset(new ArrayList<>(postsIds));
     }
 
     @Override
@@ -140,7 +118,6 @@ public class TagRepositoryImpl extends AbstractPostsRepository implements TagRep
 
         Tag tag = pageRequest.getFilter();
         List<TagDO> tagDOList = tagDAO.query(TagDO.builder()
-                .auditState(ObjectUtils.isEmpty(tag.getAuditState()) ? null : tag.getAuditState().getValue())
                 .name(tag.getName())
                 .groupName(tag.getGroupName())
                 .description(tag.getDescription())

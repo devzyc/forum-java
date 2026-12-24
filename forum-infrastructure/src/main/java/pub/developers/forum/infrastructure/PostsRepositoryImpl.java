@@ -2,7 +2,6 @@ package pub.developers.forum.infrastructure;
 
 import org.springframework.stereotype.Repository;
 import org.springframework.util.ObjectUtils;
-import pub.developers.forum.common.enums.AuditStateEn;
 import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.BasePosts;
 import pub.developers.forum.domain.entity.Posts;
@@ -76,7 +75,7 @@ public class PostsRepositoryImpl implements PostsRepository {
 
     @Override
     public List<Long> getAllIdByAuthorId(Long authorId) {
-        return postsDAO.getAllIdByAuthorId(authorId, AuditStateEn.PASS.getValue());
+        return postsDAO.getAllIdByAuthorId(authorId);
     }
 
     @Override
@@ -117,9 +116,6 @@ public class PostsRepositoryImpl implements PostsRepository {
                 .marrow(basePosts.getMarrow())
                 .official(basePosts.getOfficial())
                 .build();
-        if (!ObjectUtils.isEmpty(basePosts.getAuditState())) {
-            postsDO.setAuditState(basePosts.getAuditState().getValue());
-        }
         postsDO.setId(basePosts.getId());
 
         postsDAO.update(postsDO);

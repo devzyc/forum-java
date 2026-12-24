@@ -96,7 +96,7 @@ public class ArticleManager extends AbstractPostsManager {
     }
 
     /**
-     * 指定用户的文章列表滚动分页（offset + limit），不做审核过滤（审核机制已下线，发帖即生效）
+     * 指定用户的文章列表滚动分页（offset + limit），发帖即生效
      * offset/limit 已在 ArticleScrollPageRequest 中静默归一化；数据拉空直接返回空列表不报错
      */
     public ScrollPageResponseModel<ArticleUserPageResponse> authorPage(Long userId, ArticleScrollPageRequest request) {
@@ -113,7 +113,7 @@ public class ArticleManager extends AbstractPostsManager {
     }
 
     /**
-     * 全站文章滚动分页列表（offset + limit），文章可来自任意用户，不做审核过滤（审核机制已下线）
+     * 全站文章滚动分页列表（offset + limit），文章可来自任意用户
      * offset/limit 已在 ArticleScrollPageRequest 中静默归一化；
      * 数据拉空直接返回空列表不报错，并发新增导致的条目重复由前端按 id 去重
      */
@@ -186,7 +186,7 @@ public class ArticleManager extends AbstractPostsManager {
     }
 
     /**
-     * 文章详情：不做审核状态校验，只要文章存在即返回完整正文（htmlContent），游客同样可访问
+     * 文章详情：只要文章存在即返回完整正文（htmlContent），游客同样可访问
      * 浏览量在响应返回前同步自增落库，响应下发自增后的最新值
      */
     public ArticleInfoResponse info(Long id) {

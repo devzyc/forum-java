@@ -30,9 +30,4 @@ public class TagPageRequest implements Serializable {
      */
     private String description;
 
-    /**
-     * 审核状态
-     */
-    private String auditState;
-
 }

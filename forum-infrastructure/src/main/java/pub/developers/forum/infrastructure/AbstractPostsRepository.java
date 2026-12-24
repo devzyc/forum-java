@@ -2,7 +2,6 @@ package pub.developers.forum.infrastructure;
 
 import com.github.pagehelper.PageInfo;
 import org.springframework.util.ObjectUtils;
-import pub.developers.forum.common.enums.AuditStateEn;
 import pub.developers.forum.common.model.PageResult;
 import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.Posts;
@@ -44,8 +43,8 @@ public abstract class AbstractPostsRepository {
     @Resource
     TagDAO tagDAO;
 
-    public PageResult<Posts> basePagePosts(List<Long> postsIds, PageInfo pageInfo, AuditStateEn auditStateEn) {
-        List<Posts> posts = assemblePosts(postsIds, auditStateEn);
+    public PageResult<Posts> basePagePosts(List<Long> postsIds, PageInfo pageInfo) {
+        List<Posts> posts = assemblePosts(postsIds);
 
         return PageResult.build(pageInfo.getTotal(), pageInfo.getSize(), posts);
     }
@@ -53,20 +52,15 @@ public abstract class AbstractPostsRepository {
     /**
      * 滚动分页用：不依赖 total，以实际返回条数作为 total/size
      */
-    public PageResult<Posts> basePagePostsByOffset(List<Long> postsIds, AuditStateEn auditStateEn) {
-        List<Posts> posts = assemblePosts(postsIds, auditStateEn);
+    public PageResult<Posts> basePagePostsByOffset(List<Long> postsIds) {
+        List<Posts> posts = assemblePosts(postsIds);
         int size = SafesUtil.ofList(posts).size();
 
         return PageResult.build((long) size, size, posts);
     }
 
-    private List<Posts> assemblePosts(List<Long> postsIds, AuditStateEn auditStateEn) {
-        List<PostsDO> queryPostsDOS;
-        if (ObjectUtils.isEmpty(auditStateEn)) {
-            queryPostsDOS = postsDAO.queryInIds(new HashSet<>(postsIds));
-        } else {
-            queryPostsDOS = postsDAO.queryInIdsAndState(new HashSet<>(postsIds), auditStateEn.getValue());
-        }
+    private List<Posts> assemblePosts(List<Long> postsIds) {
+        List<PostsDO> queryPostsDOS = postsDAO.queryInIds(new HashSet<>(postsIds));
 
         if (ObjectUtils.isEmpty(queryPostsDOS)) {
             return new ArrayList<>();

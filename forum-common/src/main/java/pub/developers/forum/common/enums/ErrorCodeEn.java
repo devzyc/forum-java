@@ -66,9 +66,6 @@ public enum ErrorCodeEn {
     MESSAGE_QIYE_WX_SEND_FAIL(6995, "发送企业微信群机器人消息异常"),
 
     ARTICLE_NOT_EXIST(5998, "文章不存在"),
-    ARTICLE_IN_AUDIT_PROCESS(5997, "文章审核中"),
-
-
     FILE_UPLOAD_FAIL(4998, "文件上传失败"),
     FILE_UPLOAD_NOT_SUPPORT_IMG_TYPE(4997, "不支持的图片类型"),
 

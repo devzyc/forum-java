@@ -1,6 +1,5 @@
 package pub.developers.forum.domain.repository;
 
-import pub.developers.forum.common.enums.AuditStateEn;
 import pub.developers.forum.common.model.PageRequest;
 import pub.developers.forum.common.model.PageResult;
 import pub.developers.forum.domain.entity.Posts;
@@ -22,15 +21,11 @@ public interface TagRepository {
 
     List<Tag> queryByIds(Set<Long> ids);
 
-    List<Tag> queryByState(AuditStateEn auditState);
-
     void deletePostsMapping(Long articleId);
 
     void increaseRefCount(Set<Long> ids);
 
     void decreaseRefCount(Set<Long> ids);
-
-    Tag getByNameAndState(String name, AuditStateEn pass);
 
     /**
      * 标签下帖子滚动分页（offset + limit，count 跳过）

@@ -8,7 +8,6 @@
         <id column="create_at" property="createAt"/>
         <id column="update_at" property="updateAt"/>
 
-        <result column="audit_state" property="auditState"/>
         <result column="author_id" property="authorId"/>
         <result column="title" property="title"/>
         <result column="html_content" property="htmlContent"/>
@@ -25,7 +24,7 @@
 
     <sql id="all_column">
         id, is_delete, create_at, update_at,
-        audit_state, author_id, title, html_content,
+        author_id, title, html_content,
         views, like_count, comments, head_img, official, top, sort, marrow, comment_id
     </sql>
 
@@ -34,9 +33,6 @@
     <sql id="where_clause_do" >
         <trim prefix="where" prefixOverrides="and|or" >
             is_delete = 0
-            <if test="auditState != null">
-                and audit_state = #{auditState}
-            </if>
             <if test="authorId != null">
                 and author_id = #{authorId}
             </if>
@@ -79,12 +75,6 @@
     <sql id="where_clause_value" >
         <trim prefix="where" prefixOverrides="and|or" >
             is_delete = 0
-            <if test="auditStates != null">
-                and audit_state IN
-                <foreach collection="auditStates" item="auditState" open="(" separator="," close=")">
-                    #{auditState}
-                </foreach>
-            </if>
             <if test="authorId != null">
                 and author_id = #{authorId}
             </if>
@@ -111,11 +101,10 @@
 
     <insert id="insert" useGeneratedKeys="true" keyColumn="id" keyProperty="id" parameterType="pub.developers.forum.infrastructure.dal.dataobject.PostsDO">
         INSERT INTO <include refid="table_name"/>
-        ( audit_state, author_id, title, html_content,
+        ( author_id, title, html_content,
         views, like_count, comments, head_img, official, top, sort, marrow, comment_id, create_at )
         VALUES
         (
-        #{auditState},
         #{authorId},
         #{title},
         #{htmlContent},
@@ -150,7 +139,6 @@
         update <include refid="table_name"/>
         <set>
             <if test ='null != isDelete'>is_delete = #{isDelete},</if>
-            <if test ='null != auditState'>audit_state = #{auditState},</if>
             <if test ='null != title'>title = #{title},</if>
             <if test ='null != htmlContent'>html_content = #{htmlContent},</if>
             <if test ='null != views'>views = #{views},</if>
@@ -211,17 +199,6 @@
         </foreach>
     </select>
 
-    <select id="queryInIdsAndState" resultMap="resultMap">
-        select <include refid="all_column"/>
-        from <include refid="table_name"/>
-        where id in
-        <foreach collection="ids" item="id" open="(" separator="," close=")">
-            #{id}
-        </foreach>
-        and audit_state = #{auditState}
-        and is_delete = 0
-    </select>
-
     <!-- 帖子删除为软删（is_delete=1）：保留记录以支撑墓碑模式下评论 UGC 的归属查询 -->
     <delete id="delete">
         update <include refid="table_name"/>
@@ -245,7 +222,6 @@
         select id
         from <include refid="table_name"/>
         where author_id = #{authorId}
-        and audit_state = #{auditState}
         and is_delete = 0
     </select>
 

@@ -23,8 +23,6 @@ public class ArticleUserPageResponse implements Serializable {
 
     private Long id;
 
-    private String auditState;
-
     private Boolean official;
 
     private Boolean top;

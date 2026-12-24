@@ -16,8 +16,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class PostsDO extends BaseDO {
 
-    private String auditState;
-
     private Long authorId;
 
     private String title;

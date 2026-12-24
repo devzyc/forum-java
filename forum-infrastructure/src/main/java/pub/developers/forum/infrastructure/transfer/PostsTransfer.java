@@ -1,7 +1,6 @@
 package pub.developers.forum.infrastructure.transfer;
 
 import org.springframework.util.ObjectUtils;
-import pub.developers.forum.common.enums.AuditStateEn;
 import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.*;
 import pub.developers.forum.infrastructure.dal.dataobject.PostsDO;
@@ -103,7 +102,6 @@ public class PostsTransfer {
         postsDO.initBase();
         postsDO.setId(basePosts.getId());
         postsDO.setLikeCount(basePosts.getLikeCount());
-        postsDO.setAuditState(basePosts.getAuditState().getValue());
         postsDO.setAuthorId(basePosts.getAuthor().getId());
         postsDO.setComments(basePosts.getComments());
         postsDO.setHtmlContent(basePosts.getHtmlContent() != null ? basePosts.getHtmlContent() : "");
@@ -160,7 +158,6 @@ public class PostsTransfer {
         basePosts.setId(postsDO.getId());
 
         basePosts.setTitle(postsDO.getTitle());
-        basePosts.setAuditState(AuditStateEn.getEntity(postsDO.getAuditState()));
         basePosts.setHtmlContent(postsDO.getHtmlContent());
         basePosts.setComments(postsDO.getComments());
         basePosts.setLikeCount(postsDO.getLikeCount());

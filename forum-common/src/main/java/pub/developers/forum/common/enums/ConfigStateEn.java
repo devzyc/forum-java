@@ -4,26 +4,29 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
+ * 站点配置启用状态
+ * 库中存量值沿用 WAIT/PASS/REJECT，仅语义收敛为启用/停用
+ *
  * @author Qiangqiang.Bian
  * @create 2020/10/31
  * @desc
  **/
 @Getter
 @AllArgsConstructor
-public enum AuditStateEn {
+public enum ConfigStateEn {
     /**
      *
      */
-    WAIT("WAIT", "待审核"),
-    PASS("PASS", "审核通过"),
-    REJECT("REJECT", "审核拒绝"),
+    WAIT("WAIT", "未启用"),
+    PASS("PASS", "启用"),
+    REJECT("REJECT", "停用"),
     ;
 
     private String value;
     private String desc;
 
-    public static AuditStateEn getEntity(String value) {
-        for (AuditStateEn entity : values()) {
+    public static ConfigStateEn getEntity(String value) {
+        for (ConfigStateEn entity : values()) {
             if (entity.getValue().equalsIgnoreCase(value)) {
                 return entity;
             }

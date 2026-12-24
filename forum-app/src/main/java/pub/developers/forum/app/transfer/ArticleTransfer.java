@@ -5,7 +5,6 @@ import pub.developers.forum.api.response.article.ArticleInfoResponse;
 import pub.developers.forum.api.response.article.ArticleUserPageResponse;
 import pub.developers.forum.api.vo.TagVO;
 import pub.developers.forum.app.support.LoginUserContext;
-import pub.developers.forum.common.enums.AuditStateEn;
 import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.Article;
 import pub.developers.forum.domain.entity.Tag;
@@ -40,14 +39,12 @@ public class ArticleTransfer {
                 .top(article.getTop())
                 .viewCount(article.getViews())
                 .likeCount(article.getLikeCount())
-                .auditState(article.getAuditState().getValue())
                 .build();
     }
 
     public static List<ArticleUserPageResponse> toArticleUserPageResponses(List<Article> articles) {
         return SafesUtil.ofList(articles).stream().map(article -> {
             return ArticleUserPageResponse.builder()
-                    .auditState(article.getAuditState().getDesc())
                     .authorAvatar(article.getAuthor().getAvatar())
                     .authorId(article.getAuthor().getId())
                     .authorNickname(article.getAuthor().getNickname())
@@ -86,9 +83,6 @@ public class ArticleTransfer {
         article.setTags(selectTags);
         article.setTitle(request.getTitle());
         article.setAuthor(LoginUserContext.getUser());
-
-        // 发帖即生效，不做审核（审核机制已下线，存量字段保留兼容）
-        article.setAuditState(AuditStateEn.PASS);
 
         if (!update) {
             article.setViews(0L);

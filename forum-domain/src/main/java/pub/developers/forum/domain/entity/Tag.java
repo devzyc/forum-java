@@ -1,7 +1,6 @@
 package pub.developers.forum.domain.entity;
 
 import lombok.*;
-import pub.developers.forum.common.enums.AuditStateEn;
 
 /**
  * @author Qiangqiang.Bian
@@ -35,9 +34,4 @@ public class Tag extends BaseEntity {
      * 创建人
      */
     private Long creatorId;
-
-    /**
-     * 审核状态
-     */
-    private AuditStateEn auditState;
 }

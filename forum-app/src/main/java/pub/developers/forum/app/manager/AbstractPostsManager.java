@@ -8,7 +8,6 @@ import pub.developers.forum.api.vo.PostsVO;
 import pub.developers.forum.app.support.IsLogin;
 import pub.developers.forum.app.support.LoginUserContext;
 import pub.developers.forum.app.transfer.PostsTransfer;
-import pub.developers.forum.common.enums.AuditStateEn;
 import pub.developers.forum.common.enums.ErrorCodeEn;
 import pub.developers.forum.common.model.PageResult;
 import pub.developers.forum.common.support.CheckUtil;
@@ -47,7 +46,6 @@ public abstract class AbstractPostsManager {
     Set<Tag> checkTags(Set<Long> tagIds) {
         List<Tag> tags = tagRepository.queryByIds(tagIds);
         Set<Tag> selectTags = SafesUtil.ofList(tags).stream()
-                .filter(tag -> AuditStateEn.PASS.equals(tag.getAuditState()))
                 .collect(Collectors.toSet());
         CheckUtil.isEmpty(selectTags, ErrorCodeEn.TAG_NOT_EMPTY);
 

@@ -18,8 +18,6 @@ import java.io.Serializable;
 @NoArgsConstructor
 public class ArticleAdminPageRequest implements Serializable {
 
-    private String auditState;
-
     private Boolean official;
 
     private Boolean top;

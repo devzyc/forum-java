@@ -99,7 +99,6 @@ CREATE TABLE `forum_opt_log` (
 DROP TABLE IF EXISTS `forum_posts`;
 CREATE TABLE `forum_posts` (
   `id` bigint(11) NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `audit_state` varchar(64) NOT NULL COMMENT '审核状态',
   `author_id` bigint(11) NOT NULL COMMENT '作者ID',
   `title` varchar(256) NOT NULL COMMENT '标题',
   `html_content` longtext NULL COMMENT 'html内容',
@@ -116,8 +115,7 @@ CREATE TABLE `forum_posts` (
   `create_at` datetime NOT NULL COMMENT '记录创建时间',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '记录修改时间',
   PRIMARY KEY (`id`),
-  KEY `idx_author` (`author_id`),
-  KEY `idx_state_views` (`audit_state`,`views`) USING BTREE
+  KEY `idx_author` (`author_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='帖子表';
 
 -- ----------------------------
@@ -144,7 +142,6 @@ CREATE TABLE `forum_search` (
 DROP TABLE IF EXISTS `forum_tag`;
 CREATE TABLE `forum_tag` (
   `id` bigint(11) NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `audit_state` varchar(64) NOT NULL COMMENT '审核状态',
   `group_name` varchar(255) CHARACTER SET utf8mb4 DEFAULT NULL COMMENT '所属分组',
   `name` varchar(64) NOT NULL COMMENT '名称',
   `description` varchar(1024) DEFAULT NULL COMMENT '描述',
@@ -154,7 +151,7 @@ CREATE TABLE `forum_tag` (
   `create_at` datetime NOT NULL COMMENT '记录创建时间',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '记录修改时间',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uniq_name_state` (`name`,`audit_state`)
+  UNIQUE KEY `uniq_name` (`name`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='标签表';
 
 -- ----------------------------

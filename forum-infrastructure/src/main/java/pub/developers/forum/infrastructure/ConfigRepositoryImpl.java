@@ -4,7 +4,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.ObjectUtils;
-import pub.developers.forum.common.enums.AuditStateEn;
+import pub.developers.forum.common.enums.ConfigStateEn;
 import pub.developers.forum.common.model.PageRequest;
 import pub.developers.forum.common.model.PageResult;
 import pub.developers.forum.domain.entity.Config;
@@ -52,7 +52,7 @@ public class ConfigRepositoryImpl implements ConfigRepository {
 
     @Override
     public List<Config> queryAvailable(Set<String> types) {
-        return ConfigTransfer.toConfigs(configDAO.queryAvailable(types, new Date(), AuditStateEn.PASS.getValue()));
+        return ConfigTransfer.toConfigs(configDAO.queryAvailable(types, new Date(), ConfigStateEn.PASS.getValue()));
     }
 
     @Override

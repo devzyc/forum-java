@@ -1,7 +1,6 @@
 package pub.developers.forum.infrastructure.transfer;
 
 import org.springframework.util.ObjectUtils;
-import pub.developers.forum.common.enums.AuditStateEn;
 import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.Tag;
 import pub.developers.forum.infrastructure.dal.dataobject.TagDO;
@@ -18,7 +17,6 @@ public class TagTransfer {
 
     public static TagDO toTagDO(Tag tag) {
         TagDO tagDO = TagDO.builder()
-                .auditState(ObjectUtils.isEmpty(tag.getAuditState()) ? null : tag.getAuditState().getValue())
                 .creatorId(tag.getCreatorId())
                 .groupName(tag.getGroupName())
                 .description(tag.getDescription())
@@ -45,7 +43,6 @@ public class TagTransfer {
         }
 
         Tag tag = Tag.builder()
-                .auditState(AuditStateEn.getEntity(tagDO.getAuditState()))
                 .groupName(tagDO.getGroupName())
                 .creatorId(tagDO.getCreatorId())
                 .description(tagDO.getDescription())

@@ -1,7 +1,7 @@
 package pub.developers.forum.infrastructure.transfer;
 
 import org.springframework.util.ObjectUtils;
-import pub.developers.forum.common.enums.AuditStateEn;
+import pub.developers.forum.common.enums.ConfigStateEn;
 import pub.developers.forum.common.enums.ConfigTypeEn;
 import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.Config;
@@ -30,7 +30,7 @@ public class ConfigTransfer {
             return null;
         }
         Config config = new Config();
-        config.setState(AuditStateEn.getEntity(configDO.getState()));
+        config.setState(ConfigStateEn.getEntity(configDO.getState()));
         config.setType(ConfigTypeEn.getEntity(configDO.getType()));
         config.setName(configDO.getName());
         config.setContent(configDO.getContent());

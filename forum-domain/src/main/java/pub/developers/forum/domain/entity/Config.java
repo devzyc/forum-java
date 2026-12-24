@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import pub.developers.forum.common.enums.AuditStateEn;
+import pub.developers.forum.common.enums.ConfigStateEn;
 import pub.developers.forum.common.enums.ConfigTypeEn;
 
 import java.util.Date;
@@ -20,7 +20,7 @@ import java.util.Date;
 @NoArgsConstructor
 public class Config extends BaseEntity {
 
-    private AuditStateEn state;
+    private ConfigStateEn state;
 
     private ConfigTypeEn type;
 

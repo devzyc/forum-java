@@ -4,7 +4,7 @@ import pub.developers.forum.api.request.config.ConfigAddRequest;
 import pub.developers.forum.api.request.config.ConfigPageRequest;
 import pub.developers.forum.api.request.config.ConfigUpdateRequest;
 import pub.developers.forum.api.response.config.ConfigResponse;
-import pub.developers.forum.common.enums.AuditStateEn;
+import pub.developers.forum.common.enums.ConfigStateEn;
 import pub.developers.forum.common.enums.ConfigTypeEn;
 import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.Config;
@@ -21,7 +21,7 @@ public class ConfigTransfer {
 
     public static Config toConfig(ConfigPageRequest request) {
         return Config.builder()
-                .state(AuditStateEn.getEntity(request.getState()))
+                .state(ConfigStateEn.getEntity(request.getState()))
                 .name(request.getName())
                 .type(ConfigTypeEn.getEntity(request.getType()))
                 .build();
@@ -52,7 +52,7 @@ public class ConfigTransfer {
                 .endAt(request.getEndAt())
                 .name(request.getName())
                 .startAt(request.getStartAt())
-                .state(AuditStateEn.WAIT)
+                .state(ConfigStateEn.WAIT)
                 .type(ConfigTypeEn.getEntity(request.getType()))
                 .build();
     }
@@ -63,6 +63,6 @@ public class ConfigTransfer {
         config.setName(request.getName());
         config.setStartAt(request.getStartAt());
         config.setType(ConfigTypeEn.getEntity(request.getType()));
-        config.setState(AuditStateEn.WAIT);
+        config.setState(ConfigStateEn.WAIT);
     }
 }

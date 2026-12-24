@@ -3,7 +3,6 @@ package pub.developers.forum.app.transfer;
 import pub.developers.forum.api.response.tag.TagPageResponse;
 import pub.developers.forum.api.response.tag.TagQueryResponse;
 import pub.developers.forum.app.support.LoginUserContext;
-import pub.developers.forum.common.enums.AuditStateEn;
 import pub.developers.forum.common.support.DateUtil;
 import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.Tag;
@@ -22,7 +21,6 @@ public class TagTransfer {
 
     public static Tag toTag(String name) {
         return Tag.builder()
-                .auditState(AuditStateEn.PASS)
                 .creatorId(LoginUserContext.getUser().getId())
                 .name(name)
                 .refCount(0L)
@@ -66,7 +64,6 @@ public class TagTransfer {
         List<TagPageResponse> responses = new ArrayList<>();
 
         SafesUtil.ofList(tags).forEach(tag -> responses.add(TagPageResponse.builder()
-                .auditState(tag.getAuditState().getDesc())
                 .createAt(DateUtil.toyyyyMMddHHmmss(tag.getCreateAt()))
                 .creatorId(tag.getCreatorId())
                 .description(tag.getDescription())

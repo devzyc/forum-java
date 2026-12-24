@@ -21,12 +21,12 @@ public interface ArticleApiService {
     ResultModel<Long> saveArticle(ArticleSaveArticleRequest request);
 
     /**
-     * 指定用户的文章列表滚动分页（offset + limit），不做审核过滤（审核机制已下线）
+     * 指定用户的文章列表滚动分页（offset + limit），发帖即生效
      */
     ResultModel<ScrollPageResponseModel<ArticleUserPageResponse>> authorPage(Long userId, ArticleScrollPageRequest request);
 
     /**
-     * 全站文章滚动分页列表（offset + limit），文章可来自任意用户，不做审核过滤（审核机制已下线）
+     * 全站文章滚动分页列表（offset + limit），文章可来自任意用户
      */
     ResultModel<ScrollPageResponseModel<ArticleUserPageResponse>> getArticles(ArticleScrollPageRequest request);
 

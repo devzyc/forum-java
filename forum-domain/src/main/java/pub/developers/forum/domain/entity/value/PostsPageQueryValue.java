@@ -6,7 +6,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
-import java.util.List;
 
 /**
  * @author Qiangqiang.Bian
@@ -18,8 +17,6 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class PostsPageQueryValue implements Serializable {
-
-    private List<String> auditStates;
 
     private Long authorId;
 

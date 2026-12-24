@@ -53,10 +53,4 @@ public class TagPageResponse implements Serializable {
      */
     private Long creatorId;
 
-    /**
-     * 审核状态
-     */
-    private String auditState;
-
-
 }

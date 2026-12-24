@@ -42,7 +42,7 @@ public class DbSearchServiceImpl extends AbstractPostsRepository implements Sear
         List<Long> postsIds = new ArrayList<>();
         SafesUtil.ofList(searchDOS).forEach(searchDO -> postsIds.add(searchDO.getEntityId()));
 
-        return basePagePostsByOffset(postsIds, null);
+        return basePagePostsByOffset(postsIds);
     }
 
     @Override
