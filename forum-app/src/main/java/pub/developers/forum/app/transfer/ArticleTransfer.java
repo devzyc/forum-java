@@ -38,7 +38,7 @@ public class ArticleTransfer {
                 .tags(tags(article.getTags()))
                 .title(article.getTitle())
                 .top(article.getTop())
-                .views(article.getViews())
+                .viewCount(article.getViews())
                 .likeCount(article.getLikeCount())
                 .auditState(article.getAuditState().getValue())
                 .build();
@@ -62,7 +62,7 @@ public class ArticleTransfer {
                     .tags(tags(article.getTags()))
                     .title(article.getTitle())
                     .top(article.getTop())
-                    .views(article.getViews())
+                    .viewCount(article.getViews())
                     .likeCount(article.getLikeCount())
                     .build();
         }).collect(Collectors.toList());

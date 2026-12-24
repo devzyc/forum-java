@@ -42,7 +42,10 @@ public class PostsVO implements Serializable {
 
     private Date createAt;
 
-    private Long views;
+    /**
+     * 阅读数（浏览量）
+     */
+    private Long viewCount;
 
     private Long likeCount;
 

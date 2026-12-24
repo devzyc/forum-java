@@ -187,15 +187,18 @@ public class ArticleManager extends AbstractPostsManager {
 
     /**
      * 文章详情：不做审核状态校验，只要文章存在即返回完整正文（htmlContent），游客同样可访问
+     * 浏览量在响应返回前同步自增落库，响应下发自增后的最新值
      */
     public ArticleInfoResponse info(Long id) {
         Article article = articleRepository.get(id);
         CheckUtil.isEmpty(article, ErrorCodeEn.ARTICLE_NOT_EXIST);
 
-        // 触发文章查看详情事件
-        EventBus.emit(EventBus.Topic.POSTS_INFO, article);
+        // 同步触发文章查看详情事件：浏览量落库自增完成后，响应才能拿到自增后的最新值
+        EventBus.emitSync(EventBus.Topic.POSTS_INFO, article);
 
         ArticleInfoResponse response = ArticleTransfer.toArticleInfoResponse(article);
+        // article 快照是自增前读出的旧值，响应统一下发自增后的最新值
+        response.setViewCount(article.getViews() + 1);
         // 当前登录用户是否已点赞；游客未登录固定 false，不查库
         User loginUser = LoginUserContext.getUser();
         response.setIsLiking(ObjectUtils.isEmpty(loginUser)

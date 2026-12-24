@@ -47,7 +47,10 @@ public class ArticleInfoResponse implements Serializable {
 
     private Date updateAt;
 
-    private Long views;
+    /**
+     * 阅读数（浏览量），详情接口下发自增后的最新值
+     */
+    private Long viewCount;
 
     private Long likeCount;
 

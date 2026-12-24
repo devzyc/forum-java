@@ -51,7 +51,7 @@ public class PostsTransfer {
                     }).collect(Collectors.toList()))
                     .title(posts.getTitle())
                     .top(posts.getTop())
-                    .views(posts.getViews())
+                    .viewCount(posts.getViews())
                     .likeCount(posts.getLikeCount())
                     .solution(solution)
                     .build();
