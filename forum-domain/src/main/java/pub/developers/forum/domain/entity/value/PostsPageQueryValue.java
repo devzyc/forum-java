@@ -34,4 +34,9 @@ public class PostsPageQueryValue implements Serializable {
      */
     private Long commentId;
 
+    /**
+     * 标签 id，可选；非空时只查挂在对应标签下的帖子
+     */
+    private Long tagId;
+
 }

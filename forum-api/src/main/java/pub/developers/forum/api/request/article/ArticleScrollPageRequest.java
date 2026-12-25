@@ -11,6 +11,8 @@ import java.io.Serializable;
  * <p>
  * offset 传入负数时静默纠正为 0；limit 默认 10、上限 50，超过 50 直接截断为 50，
  * 防止恶意拉取打满网络和内存
+ * <p>
+ * tagId 可选：传入时只查挂在该标签下的文章，为 null 查全站
  *
  * @author Qiangqiang.Bian
  * @create 2026/12/2
@@ -27,6 +29,11 @@ public class ArticleScrollPageRequest implements Serializable {
     private Integer offset = DEF_OFFSET;
 
     private Integer limit = DEF_LIMIT;
+
+    /**
+     * 标签 id，可选；非空时只查挂在该标签下的文章
+     */
+    private Long tagId;
 
     public ArticleScrollPageRequest(Integer offset, Integer limit) {
         setOffset(offset);
@@ -49,5 +56,9 @@ public class ArticleScrollPageRequest implements Serializable {
         } else {
             this.limit = limit;
         }
+    }
+
+    public void setTagId(Long tagId) {
+        this.tagId = tagId;
     }
 }

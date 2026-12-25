@@ -113,12 +113,18 @@ public class ArticleManager extends AbstractPostsManager {
     }
 
     /**
-     * 全站文章滚动分页列表（offset + limit），文章可来自任意用户
+     * 全站文章滚动分页列表（offset + limit），文章可来自任意用户；request.tagId 非空时改为查该标签下的文章
      * offset/limit 已在 ArticleScrollPageRequest 中静默归一化；
      * 数据拉空直接返回空列表不报错，并发新增导致的条目重复由前端按 id 去重
      */
     public ScrollPageResponseModel<ArticleUserPageResponse> getArticles(ArticleScrollPageRequest request) {
+        // 标签不存在视为参数错误，与“标签存在但下面没帖子”的拉空口径区分开
+        if (!ObjectUtils.isEmpty(request.getTagId())) {
+            CheckUtil.isEmpty(tagRepository.get(request.getTagId()), ErrorCodeEn.TAG_NOT_EXIST);
+        }
+
         PostsPageQueryValue pageQueryValue = PostsPageQueryValue.builder()
+                .tagId(request.getTagId())
                 .build();
 
         PageResult<Article> pageResult = articleRepository.pageByOffset(request.getOffset(), request.getLimit(), pageQueryValue);

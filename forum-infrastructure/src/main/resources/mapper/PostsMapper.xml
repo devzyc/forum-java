@@ -96,6 +96,12 @@
             <if test="commentId == 2">
                 and comment_id != 0
             </if>
+            <if test="tagId != null">
+                and exists (
+                    select 1 from forum_tag_posts_mapping m
+                    where m.posts_id = forum_posts.id and m.tag_id = #{tagId}
+                )
+            </if>
         </trim>
     </sql>
 
@@ -132,7 +138,8 @@
         SELECT <include refid="all_column"/>
         FROM <include refid="table_name"/>
         <include refid="where_clause_value"/>
-        ORDER BY sort ASC, create_at DESC
+        <!-- id DESC 作 tie-breaker：sort/create_at 存在并列值时保证 offset 分页顺序稳定，不跨页重复漏条 -->
+        ORDER BY sort ASC, create_at DESC, id DESC
     </select>
 
     <update id="update" parameterType="pub.developers.forum.infrastructure.dal.dataobject.PostsDO">

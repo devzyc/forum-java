@@ -21,7 +21,7 @@ import pub.developers.forum.infrastructure.transfer.TagTransfer;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -106,7 +106,8 @@ public class TagRepositoryImpl extends AbstractPostsRepository implements TagRep
         PageHelper.offsetPage(offset, limit, false);
         List<TagPostsMappingDO> tagPostsMappingDOS = tagPostsMappingDAO.queryInTagIds(tagIds);
 
-        Set<Long> postsIds = new HashSet<>();
+        // LinkedHashSet：去重同时保留 create_at DESC 排序，HashSet 会打乱分页顺序
+        Set<Long> postsIds = new LinkedHashSet<>();
         SafesUtil.ofList(tagPostsMappingDOS).forEach(tagPostsMappingDO -> postsIds.add(tagPostsMappingDO.getPostsId()));
 
         return basePagePostsByOffset(new ArrayList<>(postsIds));

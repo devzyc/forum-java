@@ -26,7 +26,8 @@ public interface ArticleApiService {
     ResultModel<ScrollPageResponseModel<ArticleUserPageResponse>> authorPage(Long userId, ArticleScrollPageRequest request);
 
     /**
-     * 全站文章滚动分页列表（offset + limit），文章可来自任意用户
+     * 全站文章滚动分页列表（offset + limit），文章可来自任意用户；
+     * request.tagId 非空时改为查该标签下的文章，标签不存在返回 TAG_NOT_EXIST
      */
     ResultModel<ScrollPageResponseModel<ArticleUserPageResponse>> getArticles(ArticleScrollPageRequest request);
 
