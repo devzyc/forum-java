@@ -185,6 +185,7 @@ CREATE TABLE `forum_user` (
   `signature` varchar(1024) NOT NULL DEFAULT '' COMMENT '个人简介',
   `comment_like_count` bigint(11) NOT NULL DEFAULT '0' COMMENT '发表的评论累计获赞数',
   `last_login_time` datetime NOT NULL COMMENT '最后登录时间',
+  `last_post_at` datetime DEFAULT NULL COMMENT '最后发帖或编辑帖子时间（不含评论点赞）',
   `is_delete` tinyint(2) unsigned NOT NULL DEFAULT '0' COMMENT '删除标识（0:未删除、1:已删除）',
   `create_at` datetime NOT NULL COMMENT '记录创建时间',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '记录修改时间',

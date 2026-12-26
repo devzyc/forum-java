@@ -25,6 +25,7 @@ import pub.developers.forum.app.transfer.UserTransfer;
 import pub.developers.forum.app.support.PageUtil;
 import pub.developers.forum.common.enums.CacheBizTypeEn;
 import pub.developers.forum.common.enums.ErrorCodeEn;
+import pub.developers.forum.common.enums.FollowSortEn;
 import pub.developers.forum.common.enums.UserRoleEn;
 import pub.developers.forum.common.model.PageResult;
 import pub.developers.forum.domain.entity.OptLog;
@@ -34,6 +35,7 @@ import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -106,10 +108,15 @@ public class UserManager extends AbstractLoginManager {
     @IsLogin
     public void follow(Long followed) {
         Long follower = LoginUserContext.getUser().getId();
-        userRepository.follow(followed, follower);
+        CheckUtil.isEmpty(userRepository.get(followed), ErrorCodeEn.USER_NOT_EXIST);
+        CheckUtil.isTrue(Objects.equals(followed, follower), ErrorCodeEn.USER_SELF_FOLLOW_NOT_ALLOWED);
 
-        Pair<Long> follow = Pair.build(followed, follower);
-        EventBus.emit(EventBus.Topic.USER_FOLLOW, follow);
+        // 已关注（含并发唯一键冲突）不重复插入，也不再触发动态回填与关注站内信事件
+        boolean inserted = userRepository.follow(followed, follower);
+        CheckUtil.isFalse(inserted, ErrorCodeEn.REPEAT_OPERATION);
+
+        Pair<Long> pair = Pair.build(followed, follower);
+        EventBus.emit(EventBus.Topic.USER_FOLLOW, pair);
     }
 
     @IsLogin
@@ -268,8 +275,10 @@ public class UserManager extends AbstractLoginManager {
     /**
      * 指定用户的关注列表滚动分页（offset + limit）
      */
-    public ScrollPageResponseModel<UserPageResponse> pageFollower(Long uid, ScrollPageRequest request) {
-        PageResult<User> pageResult = userRepository.pageFollowerByOffset(request.getOffset(), request.getLimit(), uid);
+    public ScrollPageResponseModel<UserPageResponse> pageFollower(Long uid, ScrollPageRequest request, String sort, String order) {
+        FollowSortEn sortEn = FollowSortEn.fromValue(sort);
+        String orderValue = sortEn.resolveOrder(order);
+        PageResult<User> pageResult = userRepository.pageFollowerByOffset(request.getOffset(), request.getLimit(), uid, sortEn.getValue(), orderValue);
 
         // 本次返回条数达到 limit 视为后面可能还有数据，已到末尾（含拉空）则为 false
         Boolean hasMore = SafesUtil.ofList(pageResult.getList()).size() >= request.getLimit();

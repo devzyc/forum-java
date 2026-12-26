@@ -38,6 +38,8 @@ public enum ErrorCodeEn {
     USER_ROLE_NOT_EXIST(7990, "用户角色不存在"),
     USER_TOKEN_INVALID(7988, "token 无效"),
     USER_STATE_IS_DISABLE(7987, "用户已被禁用"),
+    // 自关注拦截：不能关注自己的账号
+    USER_SELF_FOLLOW_NOT_ALLOWED(7989, "不能关注自己"),
 
     CONTENT_TYPE_NOT_EXIST(7995, "不存在的内容类型"),
     POSTS_SAVE_FAIL(7994, "帖子保存失败"),

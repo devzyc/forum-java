@@ -29,6 +29,7 @@ import pub.developers.forum.domain.repository.LikeRepository;
 import pub.developers.forum.domain.repository.UserRepository;
 
 import javax.annotation.Resource;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -77,6 +78,7 @@ public class ArticleManager extends AbstractPostsManager {
 
             Article article = ArticleTransfer.toArticle(request, selectTags, false, INIT_SORT);
             articleRepository.save(article);
+            userRepository.updateLastPostAt(LoginUserContext.getUser().getId(), new Date());
 
             // 触发文章创建事件
             EventBus.emit(EventBus.Topic.ARTICLE_CREATE, article);
@@ -100,6 +102,7 @@ public class ArticleManager extends AbstractPostsManager {
         Article newArticle = ArticleTransfer.toArticle(request, selectTags, true, INIT_SORT);
 
         articleRepository.update(newArticle);
+        userRepository.updateLastPostAt(LoginUserContext.getUser().getId(), new Date());
 
         // 触发文章更新事件
         EventBus.emit(EventBus.Topic.ARTICLE_UPDATE, Pair.build(oldArticle, newArticle));

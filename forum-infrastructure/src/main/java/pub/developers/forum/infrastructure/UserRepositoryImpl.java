@@ -42,20 +42,16 @@ public class UserRepositoryImpl implements UserRepository {
     private UserFollowDAO userFollowDAO;
 
     @Override
-    public PageResult<User> pageFollowerByOffset(Integer offset, Integer limit, Long uid) {
+    public PageResult<User> pageFollowerByOffset(Integer offset, Integer limit, Long uid, String sort, String order) {
         // count = false：滚动分页不依赖 total，跳过 count 查询，避免深分页额外开销
         PageHelper.offsetPage(offset, limit, false);
-        List<UserFollowDO> userFollowDOS = userFollowDAO.query(UserFollowDO.builder()
-                .followedType(FollowedTypeEn.USER.getValue())
-                .follower(uid)
-                .build());
-
-        List<Long> followedIds = new ArrayList<>();
-        if (!ObjectUtils.isEmpty(userFollowDOS)) {
-            userFollowDOS.forEach(followDO -> followedIds.add(followDO.getFollowed()));
-        }
-
+        List<Long> followedIds = userFollowDAO.pageFollowedUserIds(uid, FollowedTypeEn.USER.getValue(), sort, order);
         return pageUserByOffset(followedIds);
+    }
+
+    @Override
+    public void updateLastPostAt(Long userId, java.util.Date lastPostAt) {
+        userDAO.updateLastPostAt(userId, lastPostAt);
     }
 
     @Override
@@ -91,6 +87,7 @@ public class UserRepositoryImpl implements UserRepository {
     public Follow getFollow(Long followed, Long follower) {
         List<UserFollowDO> followDOList = userFollowDAO.query(UserFollowDO.builder()
                 .followed(followed)
+                .followedType(FollowedTypeEn.USER.getValue())
                 .follower(follower)
                 .build());
         if (ObjectUtils.isEmpty(followDOList)) {
@@ -101,7 +98,7 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
-    public void follow(Long followed, Long follower) {
+    public boolean follow(Long followed, Long follower) {
         UserFollowDO userFollowDO = UserFollowDO.builder()
                 .followed(followed)
                 .followedType(FollowedTypeEn.USER.getValue())
@@ -111,8 +108,10 @@ public class UserRepositoryImpl implements UserRepository {
 
         try {
             userFollowDAO.insert(userFollowDO);
+            return true;
         } catch (DuplicateKeyException e) {
             LogUtil.info(log, "唯一键冲突，已存在关注关系，followed={}, follower={}", followed, follower);
+            return false;
         }
     }
 

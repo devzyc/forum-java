@@ -51,13 +51,55 @@
         SELECT <include refid="all_column"/>
         FROM <include refid="table"/>
         <include refid="where_clause_do"/>
-        ORDER by create_at DESC
+        ORDER by create_at DESC, id DESC
     </select>
 
     <delete id="delete">
         delete from <include refid="table"/>
         where id = #{id}
     </delete>
+
+    <!-- 关注列表分页取 followed id：按 sort 排序后再分页，外层按返回顺序回填用户信息；active 未发过帖排最后 -->
+    <select id="pageFollowedUserIds" resultType="long">
+        SELECT uf.followed
+        FROM <include refid="table"/> uf
+        INNER JOIN forum_user u ON u.id = uf.followed AND u.is_delete = 0
+        WHERE uf.is_delete = 0
+        AND uf.follower = #{follower}
+        AND uf.followed_type = #{type}
+        <choose>
+            <when test='sort == "name"'>
+                <choose>
+                    <when test='order == "desc"'>
+                        ORDER BY LOWER(CONVERT(u.nickname USING utf8mb4)) COLLATE utf8mb4_zh_0900_as_cs DESC, u.id DESC
+                    </when>
+                    <otherwise>
+                        ORDER BY LOWER(CONVERT(u.nickname USING utf8mb4)) COLLATE utf8mb4_zh_0900_as_cs ASC, u.id ASC
+                    </otherwise>
+                </choose>
+            </when>
+            <when test='sort == "active"'>
+                <choose>
+                    <when test='order == "asc"'>
+                        ORDER BY (u.last_post_at IS NULL) ASC, u.last_post_at ASC, uf.create_at DESC, u.id ASC
+                    </when>
+                    <otherwise>
+                        ORDER BY (u.last_post_at IS NULL) ASC, u.last_post_at DESC, uf.create_at DESC, u.id ASC
+                    </otherwise>
+                </choose>
+            </when>
+            <otherwise>
+                <choose>
+                    <when test='order == "asc"'>
+                        ORDER BY uf.create_at ASC, uf.id ASC
+                    </when>
+                    <otherwise>
+                        ORDER BY uf.create_at DESC, uf.id DESC
+                    </otherwise>
+                </choose>
+            </otherwise>
+        </choose>
+    </select>
 
     <select id="getAllFollowerIds" resultType="long">
         select followed

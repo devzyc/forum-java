@@ -21,6 +21,11 @@ public interface UserFollowDAO {
 
     List<Long> getAllFollowerIds(@Param("follower") Long follower, @Param("type") String type);
 
+    /**
+     * 指定用户关注的目标用户 id（配合 PageHelper 分页；sort 取值 time/name/active）
+     */
+    List<Long> pageFollowedUserIds(@Param("follower") Long follower, @Param("type") String type, @Param("sort") String sort, @Param("order") String order);
+
     List<Long> getFollowedIds(@Param("follower") Long follower, @Param("type") String type, @Param("followedIds") Set<Long> followedIds);
 
     /**

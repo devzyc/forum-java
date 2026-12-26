@@ -160,13 +160,16 @@ public class UserRestController {
     /**
      * 获取指定用户的关注列表 REST API（offset + limit 滚动分页）
      * offset 默认 0、负数静默纠正为 0；limit 默认 10、上限 50，越界直接截断为 50
+     * sort 可选：time（默认，关注时间倒序）/ name（昵称拼音 A-Z）/ active（最后发帖或编辑时间由近及远）
      * 数据拉空返回空列表 + hasMore=false 不报错
      */
     @GetMapping("/followers/{uid}")
     public ResultModel<ScrollPageResponseModel<UserPageResponse>> getFollowers(
             @PathVariable("uid") Long uid,
             @RequestParam(required = false) Integer offset,
-            @RequestParam(required = false) Integer limit) {
-        return userApiService.pageFollower(uid, new ScrollPageRequest(offset, limit));
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) String sort,
+            @RequestParam(required = false) String order) {
+        return userApiService.pageFollower(uid, new ScrollPageRequest(offset, limit), sort, order);
     }
 }

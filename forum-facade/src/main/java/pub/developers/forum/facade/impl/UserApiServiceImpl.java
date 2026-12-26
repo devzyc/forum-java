@@ -64,8 +64,8 @@ public class UserApiServiceImpl implements UserApiService {
     }
 
     @Override
-    public ResultModel<ScrollPageResponseModel<UserPageResponse>> pageFollower(Long uid, ScrollPageRequest request) {
-        return ResultModelUtil.success(userManager.pageFollower(uid, request));
+    public ResultModel<ScrollPageResponseModel<UserPageResponse>> pageFollower(Long uid, ScrollPageRequest request, String sort, String order) {
+        return ResultModelUtil.success(userManager.pageFollower(uid, request, sort, order));
     }
 
     @Override

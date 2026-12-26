@@ -70,6 +70,12 @@ mysql -u root -p'password' forum-java < reset/full-database-reset.sql
 
 ---
 
+## 近期迁移记录
+
+- `migration/2026-12-26-user-follow-sort.sql`：`forum_user` 新增 `last_post_at`（最后发帖/编辑帖子时间），并用存量未删除帖子最新 `create_at` 回填，支撑关注列表 `sort=active` 排序。
+
+---
+
 ## 🆕 添加新脚本的流程
 
 1. 确定类型：migration(增量) or reset(重置)?

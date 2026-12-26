@@ -27,9 +27,9 @@ public interface UserApiService {
     ResultModel cancelFollow(Long followed);
 
     /**
-     * 指定用户的关注列表滚动分页（offset + limit）
+     * 指定用户的关注列表滚动分页（offset + limit；sort 可选 time/name/active，默认 time）
      */
-    ResultModel<ScrollPageResponseModel<UserPageResponse>> pageFollower(Long uid, ScrollPageRequest request);
+    ResultModel<ScrollPageResponseModel<UserPageResponse>> pageFollower(Long uid, ScrollPageRequest request, String sort, String order);
 
     /**
      * 指定用户的粉丝列表滚动分页（offset + limit）

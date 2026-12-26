@@ -36,4 +36,9 @@ public interface UserDAO {
      * 用户发表的评论累计获赞数 -1（不小于 0）
      */
     void decreaseCommentLikeCount(@Param("id") Long id);
+
+    /**
+     * 刷新最后发帖或编辑帖子时间（不影响评论/点赞场景）
+     */
+    void updateLastPostAt(@Param("id") Long id, @Param("lastPostAt") java.util.Date lastPostAt);
 }

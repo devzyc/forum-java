@@ -123,6 +123,12 @@
         where id = #{id}
     </update>
 
+    <update id="updateLastPostAt">
+        update <include refid="tableName"/>
+        set last_post_at = #{lastPostAt}
+        where id = #{id}
+    </update>
+
     <update id="decreaseCommentLikeCount">
         update <include refid="tableName"/>
         set comment_like_count = comment_like_count - 1
