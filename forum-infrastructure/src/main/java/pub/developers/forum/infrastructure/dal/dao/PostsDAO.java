@@ -45,4 +45,22 @@ public interface PostsDAO {
     void decreaseLikeCount(@Param("id") Long id, @Param("updateAt") Date updateAt);
 
     List<Long> getAllIdByAuthorId(@Param("authorId") Long authorId);
+
+    /**
+     * 指定作者在给定时间点之后发布的帖子（create_at 倒序）
+     */
+    List<PostsDO> queryAuthorRecent(@Param("authorId") Long authorId, @Param("since") Date since, @Param("limit") Integer limit);
+
+    /**
+     * 混排池基准序列：全站最新帖子（sort 升序 + create_at 倒序）
+     * 只取编排必需的列，不查正文 longtext
+     */
+    List<PostsDO> queryFeedRows(@Param("limit") Integer limit);
+
+    /**
+     * 热门候选：时间窗口内的帖子按热度规则粗排
+     * rule：LIKE（点赞数）/ COMMENT（评论数）/ TREND（近期蹿升）
+     * 只取编排必需的列，不查正文 longtext
+     */
+    List<PostsDO> queryHotRows(@Param("since") Date since, @Param("rule") String rule, @Param("limit") Integer limit);
 }

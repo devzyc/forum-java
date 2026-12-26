@@ -13,6 +13,9 @@ import java.io.Serializable;
  * 防止恶意拉取打满网络和内存
  * <p>
  * tagId 可选：传入时只查挂在该标签下的文章，为 null 查全站
+ * <p>
+ * mixRecommend 可选：传入 true 时走「热门 + 时间倒序」混排推荐流（仅在未传 tagId 时生效），
+ * 为 null / false 时保持纯时间倒序的老行为；两种模式的所有分页都是混排口径，不存在只有首屏混排的情况
  *
  * @author Qiangqiang.Bian
  * @create 2026/12/2
@@ -34,6 +37,12 @@ public class ArticleScrollPageRequest implements Serializable {
      * 标签 id，可选；非空时只查挂在该标签下的文章
      */
     private Long tagId;
+
+    /**
+     * 是否混排推荐，可选，默认 false
+     * true：热门推荐 + 时间倒序混排；false：纯时间倒序
+     */
+    private Boolean mixRecommend = Boolean.FALSE;
 
     public ArticleScrollPageRequest(Integer offset, Integer limit) {
         setOffset(offset);
@@ -60,5 +69,12 @@ public class ArticleScrollPageRequest implements Serializable {
 
     public void setTagId(Long tagId) {
         this.tagId = tagId;
+    }
+
+    /**
+     * 混排开关做静默归一化：null 一律按 false 处理，不报错
+     */
+    public void setMixRecommend(Boolean mixRecommend) {
+        this.mixRecommend = ObjectUtils.isEmpty(mixRecommend) ? Boolean.FALSE : mixRecommend;
     }
 }

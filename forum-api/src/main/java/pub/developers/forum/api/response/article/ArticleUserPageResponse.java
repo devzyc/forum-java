@@ -59,6 +59,12 @@ public class ArticleUserPageResponse implements Serializable {
      */
     private Boolean isLiking;
 
+    /**
+     * 条目来源标记：SELF（自己刚发的）/ HOT（热门推荐位）/ TIME（时间倒序位）；
+     * 仅混排推荐接口（mixRecommend=true）下发，普通列表接口为 null
+     */
+    private String source;
+
     private List<TagVO> tags;
 
 }

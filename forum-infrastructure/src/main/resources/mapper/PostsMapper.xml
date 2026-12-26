@@ -102,6 +102,12 @@
                     where m.posts_id = forum_posts.id and m.tag_id = #{tagId}
                 )
             </if>
+            <if test="excludeIds != null and excludeIds.size() > 0">
+                and id not in
+                <foreach collection="excludeIds" item="excludeId" open="(" separator="," close=")">
+                    #{excludeId}
+                </foreach>
+            </if>
         </trim>
     </sql>
 
@@ -207,6 +213,48 @@
     </select>
 
     <!-- 帖子删除为软删（is_delete=1）：保留记录以支撑墓碑模式下评论 UGC 的归属查询 -->
+    <!-- 指定作者在给定时间点之后发布的帖子（create_at 倒序）：混排推荐的「自己刚发的」置顶区用 -->
+    <select id="queryAuthorRecent" resultMap="resultMap">
+        select <include refid="all_column"/>
+        from <include refid="table_name"/>
+        where is_delete = 0
+        and author_id = #{authorId}
+        and create_at >= #{since}
+        order by create_at desc, id desc
+        limit #{limit}
+    </select>
+
+    <!-- 热门候选：时间窗口内按热度规则粗排（rule：LIKE / COMMENT / TREND）：混排推荐的热门池用 -->
+    <select id="queryHotRows" resultMap="resultMap">
+        select id, sort, create_at, update_at, views, like_count, comments, official, top, marrow, author_id
+        from <include refid="table_name"/>
+        where is_delete = 0
+        and create_at >= #{since}
+        <choose>
+            <when test='rule == "LIKE"'>
+                order by like_count desc, create_at desc, id desc
+            </when>
+            <when test='rule == "COMMENT"'>
+                order by comments desc, create_at desc, id desc
+            </when>
+            <otherwise>
+                <!-- TREND：近期蹿升，互动量按发布时长衰减（新帖爆更占优） -->
+                order by (like_count * 2 + comments * 2 + views * 0.2) / (timestampdiff(hour, create_at, now()) + 2) desc,
+                create_at desc, id desc
+            </otherwise>
+        </choose>
+        limit #{limit}
+    </select>
+
+    <!-- 混排池基准序列：全站最新帖子（sort 升序 + create_at 倒序），只取编排必需的列（不查正文 longtext） -->
+    <select id="queryFeedRows" resultMap="resultMap">
+        select id, sort, create_at, update_at, views, like_count, comments, official, top, marrow, author_id
+        from <include refid="table_name"/>
+        where is_delete = 0
+        order by sort asc, create_at desc, id desc
+        limit #{limit}
+    </select>
+
     <delete id="delete">
         update <include refid="table_name"/>
         set is_delete = 1

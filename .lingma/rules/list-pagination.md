@@ -81,6 +81,16 @@ glob:
 - 用户类：`GET /user-rest/followers/{uid}`（`UserManager.pageFollower` → `UserRepositoryImpl.pageFollowerByOffset`）。
 - PostsVO 类列表（搜索/标签帖子）：`AbstractPostsManager.scrollPostsVO` 统一组装 `hasMore`，底层走 `AbstractPostsRepository.basePagePostsByOffset`。
 
+## 混排推荐（mixRecommend，全站帖子列表专用）
+
+- `GET /article-rest/articles` 增加 `mixRecommend` 开关（默认 false = 纯时间倒序，保持老行为）。
+- 传 `true` 且**不传 tagId** 时走「热门 + 时间倒序」混排，**对所有分页生效**（不是只有首屏混排，往下翻仍是混排）。
+- 混排视图 = 自己近 30 分钟发的帖子（≤ 3 条置顶区，实时查库）+ 服务端预生成的 5000 条混排池（热门约七成 / 时间约三成）+ 池外按真实时间倒序兜底。
+- 混排条目额外下发 `source` 标记（SELF / HOT / TIME），普通列表接口该字段为 null；服务端不做去重，前端按 id 去重。
+- **混排编排顺序：时间位先占最新，热门位只插队相对老的内容**（热门序列取用时必须排除已被时间序列占用的帖子）。
+  否则最新发布的帖子会被热门位随机甩到后面的分页，用户看到「刚发的帖子不见了」、时间脉络断裂。
+- 混排实现落点：`ArticleMixManager`（forum-app/manager），需求与运营口径见 `docs/article-mix-recommend.md`。
+
 ## 已迁移接口清单（2026-12-12）
 
 | 接口 | 对外路径 | 备注 |

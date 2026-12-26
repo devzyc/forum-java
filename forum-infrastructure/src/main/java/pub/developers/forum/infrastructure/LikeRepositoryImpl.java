@@ -1,5 +1,6 @@
 package pub.developers.forum.infrastructure;
 
+import com.github.pagehelper.PageHelper;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.ObjectUtils;
 import pub.developers.forum.common.enums.FollowedTypeEn;
@@ -60,5 +61,13 @@ public class LikeRepositoryImpl implements LikeRepository {
         }
 
         return new HashSet<>(userFollowDAO.getFollowedIds(userId, FollowedTypeEn.POSTS.getValue(), postsIds));
+    }
+
+    @Override
+    public List<Long> pageLikedPostIdsByOffset(Integer offset, Integer limit, Long userId) {
+        // count = false：滚动分页不依赖 total，跳过 count 查询，避免深分页额外开销
+        PageHelper.offsetPage(offset, limit, false);
+
+        return userFollowDAO.pageLikedPostIds(userId, FollowedTypeEn.POSTS.getValue());
     }
 }

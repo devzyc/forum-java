@@ -9,6 +9,7 @@ import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.Article;
 import pub.developers.forum.domain.entity.Tag;
 import pub.developers.forum.domain.entity.User;
+import pub.developers.forum.domain.entity.value.PostsFeedRow;
 import pub.developers.forum.domain.entity.value.PostsPageQueryValue;
 import pub.developers.forum.domain.repository.ArticleRepository;
 import pub.developers.forum.infrastructure.dal.dao.*;
@@ -20,7 +21,10 @@ import pub.developers.forum.infrastructure.transfer.UserTransfer;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -152,6 +156,66 @@ public class ArticleRepositoryImpl implements ArticleRepository {
         List<Tag> tags = TagTransfer.toTags(tagDAO.queryInIds(tagIds));
 
         return PostsTransfer.toArticles(postsDOS, users, tagPostsMappingDOS, tags);
+    }
+
+    @Override
+    public List<Article> listAuthorRecent(Long authorId, Date since, Integer limit) {
+        if (ObjectUtils.isEmpty(authorId) || ObjectUtils.isEmpty(since) || ObjectUtils.isEmpty(limit) || limit <= 0) {
+            return new ArrayList<>();
+        }
+
+        List<PostsDO> postsDOS = postsDAO.queryAuthorRecent(authorId, since, limit);
+        if (ObjectUtils.isEmpty(postsDOS)) {
+            return new ArrayList<>();
+        }
+
+        return assembleArticles(postsDOS);
+    }
+
+    @Override
+    public List<PostsFeedRow> listFeedRows(Integer limit) {
+        if (ObjectUtils.isEmpty(limit) || limit <= 0) {
+            return new ArrayList<>();
+        }
+
+        return PostsTransfer.toFeedRows(postsDAO.queryFeedRows(limit));
+    }
+
+    @Override
+    public List<PostsFeedRow> listHotRows(Date since, String rule, Integer limit) {
+        if (ObjectUtils.isEmpty(since) || ObjectUtils.isEmpty(limit) || limit <= 0) {
+            return new ArrayList<>();
+        }
+
+        return PostsTransfer.toFeedRows(postsDAO.queryHotRows(since, rule, limit));
+    }
+
+    @Override
+    public List<Article> listInIdsOrdered(List<Long> ids) {
+        if (ObjectUtils.isEmpty(ids)) {
+            return new ArrayList<>();
+        }
+
+        List<PostsDO> postsDOS = postsDAO.queryInIds(new HashSet<>(ids));
+        if (ObjectUtils.isEmpty(postsDOS)) {
+            return new ArrayList<>();
+        }
+
+        // 数据库 IN 查询不保证顺序，这里按入参 id 顺序重排，保证混排池的编排顺序不被打破
+        Map<Long, Article> articleMap = new HashMap<>();
+        for (Article article : assembleArticles(postsDOS)) {
+            articleMap.put(article.getId(), article);
+        }
+
+        List<Article> ordered = new ArrayList<>();
+        for (Long id : ids) {
+            Article article = articleMap.get(id);
+            if (!ObjectUtils.isEmpty(article)) {
+                ordered.add(article);
+            }
+        }
+
+        return ordered;
     }
 
 }

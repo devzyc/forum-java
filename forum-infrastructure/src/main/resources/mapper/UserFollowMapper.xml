@@ -77,4 +77,15 @@
         </foreach>
     </select>
 
+    <!-- 指定用户点赞过的帖子 id：关联 forum_posts 过滤软删帖子，避免分页空洞与 hasMore 误判；排序按点赞时间倒序 -->
+    <select id="pageLikedPostIds" resultType="long">
+        select uf.followed
+        from <include refid="table"/> uf
+        inner join forum_posts p on p.id = uf.followed and p.is_delete = 0
+        where uf.is_delete = 0
+        and uf.follower = #{userId}
+        and uf.followed_type = #{type}
+        order by uf.create_at desc, uf.id desc
+    </select>
+
 </mapper>

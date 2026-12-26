@@ -55,6 +55,19 @@ curl -s -X POST http://127.0.0.1:8080/article-rest/save \
 
 ---
 
+### **全站帖子列表（混排推荐流）**
+```bash
+# mixRecommend=true：热门 + 时间倒序混排，对所有分页生效（详细口径见 docs/article-mix-recommend.md）
+curl -s "http://127.0.0.1:8080/article-rest/articles?offset=0&limit=10&mixRecommend=true" \
+  -H "token: $(cat /tmp/forum_token.txt)" | jq '[.data.list[] | {id, title, source}]'
+# source：SELF=自己刚发的（置顶区）/ HOT=热门推荐位 / TIME=时间倒序位
+
+# 不传 mixRecommend：老的纯时间倒序行为
+curl -s "http://127.0.0.1:8080/article-rest/articles?offset=0&limit=10" | jq '.data.list | length'
+```
+
+---
+
 ### **评论锚定上下文（个人空间「我的评论」跳详情页定位用）**
 ```bash
 # 二级楼目标：floor=所属一楼，replies=该楼二级楼时间正序分页段，targetIndex=目标在全序列中的序号（从 0 计）

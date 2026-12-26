@@ -44,15 +44,19 @@ public class ArticleRestController {
      * 获取全站文章列表 REST API（滚动分页 offset + limit），文章可来自任意用户
      * tagId 可选：传入时只返回挂在该标签下的文章；标签不存在返回 TAG_NOT_EXIST
      * offset 默认 0、负数静默纠正为 0；limit 默认 10、上限 50，越界直接截断为 50
+     * mixRecommend 可选：传入 true 且不传 tagId 时走「热门 + 时间倒序」混排推荐流，
+     * 对所有分页生效（首屏起就是混排，不存在只有第一页混排的情况）；条目会额外下发 source 标记
      * 数据拉空时返回空列表不报错；并发新增导致的重复条目由前端按 id 自行去重
      */
     @GetMapping("/articles")
     public ResultModel<ScrollPageResponseModel<ArticleUserPageResponse>> getArticles(
             @RequestParam(required = false) Integer offset,
             @RequestParam(required = false) Integer limit,
-            @RequestParam(required = false) Long tagId) {
+            @RequestParam(required = false) Long tagId,
+            @RequestParam(required = false) Boolean mixRecommend) {
         ArticleScrollPageRequest request = new ArticleScrollPageRequest(offset, limit);
         request.setTagId(tagId);
+        request.setMixRecommend(mixRecommend);
         return articleApiService.getArticles(request);
     }
 

@@ -8,6 +8,7 @@ import pub.developers.forum.api.model.PageRequestModel;
 import pub.developers.forum.api.model.PageResponseModel;
 import pub.developers.forum.api.model.ScrollPageResponseModel;
 import pub.developers.forum.api.request.AdminBooleanRequest;
+import pub.developers.forum.api.request.ScrollPageRequest;
 import pub.developers.forum.api.request.article.*;
 import pub.developers.forum.api.response.article.ArticleInfoResponse;
 import pub.developers.forum.api.response.article.ArticleUserPageResponse;
@@ -24,6 +25,7 @@ import pub.developers.forum.domain.entity.*;
 import pub.developers.forum.domain.entity.value.PostsPageQueryValue;
 import pub.developers.forum.domain.repository.ArticleRepository;
 import pub.developers.forum.domain.repository.LikeRepository;
+import pub.developers.forum.domain.repository.UserRepository;
 
 import javax.annotation.Resource;
 import java.util.HashSet;
@@ -45,6 +47,9 @@ public class ArticleManager extends AbstractPostsManager {
     @Resource
     private LikeRepository likeRepository;
 
+    @Resource
+    private UserRepository userRepository;
+
     private static final Long INIT_SORT = 1000L;
 
     /**
@@ -54,6 +59,9 @@ public class ArticleManager extends AbstractPostsManager {
 
     @Resource
     private TagManager tagManager;
+
+    @Resource
+    private ArticleMixManager articleMixManager;
 
     @IsLogin
     @Transactional
@@ -113,14 +121,48 @@ public class ArticleManager extends AbstractPostsManager {
     }
 
     /**
+     * 指定用户点赞过的帖子列表滚动分页（offset + limit），按点赞时间倒序（最新点赞在前）
+     * offset/limit 已在 ScrollPageRequest 中静默归一化；数据拉空返回空列表 + hasMore=false 不报错
+     * 已软删帖子在点赞记录查询 SQL 中直接过滤，不占分页名额；hasMore 按 limit+1 多取一条口径判定
+     */
+    public ScrollPageResponseModel<ArticleUserPageResponse> userLikedPage(Long userId, ScrollPageRequest request) {
+        CheckUtil.isEmpty(userRepository.get(userId), ErrorCodeEn.USER_NOT_EXIST);
+
+        int limit = request.getLimit();
+        List<Long> postIds = SafesUtil.ofList(likeRepository.pageLikedPostIdsByOffset(request.getOffset(), limit + 1, userId));
+
+        Boolean hasMore = postIds.size() > limit;
+        List<Long> pageIds = hasMore ? postIds.subList(0, limit) : postIds;
+
+        // 按点赞记录顺序重排，保证返回顺序与点赞时间倒序一致
+        List<Article> articles = articleRepository.listInIdsOrdered(pageIds);
+        List<ArticleUserPageResponse> responses = ArticleTransfer.toArticleUserPageResponses(articles);
+
+        // isLiking 口径与其他列表一致：当前登录用户是否已点赞
+        fillLikeState(responses);
+
+        return ScrollPageResponseModel.build(responses, hasMore);
+    }
+
+    /**
      * 全站文章滚动分页列表（offset + limit），文章可来自任意用户；request.tagId 非空时改为查该标签下的文章
      * offset/limit 已在 ArticleScrollPageRequest 中静默归一化；
      * 数据拉空直接返回空列表不报错，并发新增导致的条目重复由前端按 id 去重
+     * <p>
+     * request.mixRecommend 为 true 且未指定 tagId 时走「热门 + 时间倒序」混排推荐流（见 {@link ArticleMixManager}），
+     * 混排对所有分页生效；指定 tagId 时仍为该标签下的纯时间倒序
      */
     public ScrollPageResponseModel<ArticleUserPageResponse> getArticles(ArticleScrollPageRequest request) {
         // 标签不存在视为参数错误，与“标签存在但下面没帖子”的拉空口径区分开
         if (!ObjectUtils.isEmpty(request.getTagId())) {
             CheckUtil.isEmpty(tagRepository.get(request.getTagId()), ErrorCodeEn.TAG_NOT_EXIST);
+        }
+
+        // 混排推荐流：仅在未指定标签时生效，标签页保持纯时间倒序
+        if (Boolean.TRUE.equals(request.getMixRecommend()) && ObjectUtils.isEmpty(request.getTagId())) {
+            ScrollPageResponseModel<ArticleUserPageResponse> mixed = articleMixManager.page(request);
+            fillLikeState(mixed.getList());
+            return mixed;
         }
 
         PostsPageQueryValue pageQueryValue = PostsPageQueryValue.builder()
@@ -135,17 +177,25 @@ public class ArticleManager extends AbstractPostsManager {
         List<ArticleUserPageResponse> responses = ArticleTransfer.toArticleUserPageResponses(pageResult.getList());
 
         // 口径与详情接口一致：登录用户返回真实点赞态（本页一次批量查库），游客/脏 token 恒 false 不查库
+        fillLikeState(responses);
+
+        return ScrollPageResponseModel.build(responses, hasMore);
+    }
+
+    /**
+     * 填充当前登录用户的点赞态：游客 / 脏 token 恒 false 且不查库，登录用户本页一次批量查库
+     */
+    private void fillLikeState(List<ArticleUserPageResponse> responses) {
         User loginUser = LoginUserContext.getUser();
         if (ObjectUtils.isEmpty(loginUser)) {
             SafesUtil.ofList(responses).forEach(response -> response.setIsLiking(Boolean.FALSE));
-        } else {
-            Set<Long> postsIds = new HashSet<>();
-            SafesUtil.ofList(responses).forEach(response -> postsIds.add(response.getId()));
-            Set<Long> likedPostsIds = likeRepository.getLikedPostsIds(loginUser.getId(), postsIds);
-            SafesUtil.ofList(responses).forEach(response -> response.setIsLiking(likedPostsIds.contains(response.getId())));
+            return;
         }
 
-        return ScrollPageResponseModel.build(responses, hasMore);
+        Set<Long> postsIds = new HashSet<>();
+        SafesUtil.ofList(responses).forEach(response -> postsIds.add(response.getId()));
+        Set<Long> likedPostsIds = likeRepository.getLikedPostsIds(loginUser.getId(), postsIds);
+        SafesUtil.ofList(responses).forEach(response -> response.setIsLiking(likedPostsIds.contains(response.getId())));
     }
 
     @IsLogin(role = UserRoleEn.ADMIN)

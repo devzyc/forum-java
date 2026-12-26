@@ -22,4 +22,9 @@ public interface UserFollowDAO {
     List<Long> getAllFollowerIds(@Param("follower") Long follower, @Param("type") String type);
 
     List<Long> getFollowedIds(@Param("follower") Long follower, @Param("type") String type, @Param("followedIds") Set<Long> followedIds);
+
+    /**
+     * 指定用户点赞过的帖子 id（按点赞记录 create_at DESC, id DESC 倒序，过滤已软删帖子）
+     */
+    List<Long> pageLikedPostIds(@Param("userId") Long userId, @Param("type") String type);
 }

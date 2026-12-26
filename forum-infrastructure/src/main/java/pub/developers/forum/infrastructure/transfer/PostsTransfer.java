@@ -3,6 +3,7 @@ package pub.developers.forum.infrastructure.transfer;
 import org.springframework.util.ObjectUtils;
 import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.*;
+import pub.developers.forum.domain.entity.value.PostsFeedRow;
 import pub.developers.forum.infrastructure.dal.dataobject.PostsDO;
 import pub.developers.forum.infrastructure.dal.dataobject.TagPostsMappingDO;
 
@@ -81,6 +82,26 @@ public class PostsTransfer {
         });
 
         return tagList;
+    }
+
+    /**
+     * 转轻量行（混排池用）：只保留编排必需的字段，不带正文
+     */
+    public static List<PostsFeedRow> toFeedRows(List<PostsDO> postsDOS) {
+        List<PostsFeedRow> rows = new ArrayList<>();
+
+        SafesUtil.ofList(postsDOS).forEach(postsDO -> {
+            rows.add(PostsFeedRow.builder()
+                    .id(postsDO.getId())
+                    .sort(postsDO.getSort())
+                    .createAt(postsDO.getCreateAt())
+                    .views(postsDO.getViews())
+                    .likeCount(postsDO.getLikeCount())
+                    .comments(postsDO.getComments())
+                    .build());
+        });
+
+        return rows;
     }
 
     public static PostsDO toPostsDO(Article article) {
