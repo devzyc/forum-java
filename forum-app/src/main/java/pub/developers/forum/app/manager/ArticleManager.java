@@ -24,6 +24,7 @@ import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.*;
 import pub.developers.forum.domain.entity.value.PostsPageQueryValue;
 import pub.developers.forum.domain.repository.ArticleRepository;
+import pub.developers.forum.domain.repository.CollectRepository;
 import pub.developers.forum.domain.repository.LikeRepository;
 import pub.developers.forum.domain.repository.UserRepository;
 
@@ -46,6 +47,9 @@ public class ArticleManager extends AbstractPostsManager {
 
     @Resource
     private LikeRepository likeRepository;
+
+    @Resource
+    private CollectRepository collectRepository;
 
     @Resource
     private UserRepository userRepository;
@@ -117,7 +121,10 @@ public class ArticleManager extends AbstractPostsManager {
         // 本次返回条数达到 limit 视为后面可能还有数据，已到末尾（含拉空）则为 false
         Boolean hasMore = SafesUtil.ofList(pageResult.getList()).size() >= request.getLimit();
 
-        return ScrollPageResponseModel.build(ArticleTransfer.toArticleUserPageResponses(pageResult.getList()), hasMore);
+        List<ArticleUserPageResponse> responses = ArticleTransfer.toArticleUserPageResponses(pageResult.getList());
+        fillCollectState(responses);
+
+        return ScrollPageResponseModel.build(responses, hasMore);
     }
 
     /**
@@ -140,6 +147,32 @@ public class ArticleManager extends AbstractPostsManager {
 
         // isLiking 口径与其他列表一致：当前登录用户是否已点赞
         fillLikeState(responses);
+        fillCollectState(responses);
+
+        return ScrollPageResponseModel.build(responses, hasMore);
+    }
+
+    /**
+     * 当前登录用户收藏的帖子列表滚动分页（offset + limit），按收藏时间倒序（最新收藏在前）
+     * 需登录；已软删帖子在收藏记录查询 SQL 中直接过滤，不占分页名额；hasMore 按 limit+1 多取一条口径判定
+     */
+    @IsLogin
+    public ScrollPageResponseModel<ArticleUserPageResponse> pageUserCollected(ScrollPageRequest request) {
+        Long userId = LoginUserContext.getUser().getId();
+
+        int limit = request.getLimit();
+        List<Long> postIds = SafesUtil.ofList(collectRepository.pageCollectedPostIdsByOffset(request.getOffset(), limit + 1, userId));
+
+        Boolean hasMore = postIds.size() > limit;
+        List<Long> pageIds = hasMore ? postIds.subList(0, limit) : postIds;
+
+        // 按收藏记录顺序重排，保证返回顺序与收藏时间倒序一致
+        List<Article> articles = articleRepository.listInIdsOrdered(pageIds);
+        List<ArticleUserPageResponse> responses = ArticleTransfer.toArticleUserPageResponses(articles);
+
+        fillLikeState(responses);
+        // 本人收藏列表内条目对当前用户恒已收藏，无需重复批量查库
+        responses.forEach(response -> response.setIsCollected(Boolean.TRUE));
 
         return ScrollPageResponseModel.build(responses, hasMore);
     }
@@ -162,6 +195,7 @@ public class ArticleManager extends AbstractPostsManager {
         if (Boolean.TRUE.equals(request.getMixRecommend()) && ObjectUtils.isEmpty(request.getTagId())) {
             ScrollPageResponseModel<ArticleUserPageResponse> mixed = articleMixManager.page(request);
             fillLikeState(mixed.getList());
+            fillCollectState(mixed.getList());
             return mixed;
         }
 
@@ -178,6 +212,7 @@ public class ArticleManager extends AbstractPostsManager {
 
         // 口径与详情接口一致：登录用户返回真实点赞态（本页一次批量查库），游客/脏 token 恒 false 不查库
         fillLikeState(responses);
+        fillCollectState(responses);
 
         return ScrollPageResponseModel.build(responses, hasMore);
     }
@@ -196,6 +231,22 @@ public class ArticleManager extends AbstractPostsManager {
         SafesUtil.ofList(responses).forEach(response -> postsIds.add(response.getId()));
         Set<Long> likedPostsIds = likeRepository.getLikedPostsIds(loginUser.getId(), postsIds);
         SafesUtil.ofList(responses).forEach(response -> response.setIsLiking(likedPostsIds.contains(response.getId())));
+    }
+
+    /**
+     * 填充当前登录用户的收藏态：游客 / 脏 token 恒 false 且不查库，登录用户本页一次批量查库
+     */
+    private void fillCollectState(List<ArticleUserPageResponse> responses) {
+        User loginUser = LoginUserContext.getUser();
+        if (ObjectUtils.isEmpty(loginUser)) {
+            SafesUtil.ofList(responses).forEach(response -> response.setIsCollected(Boolean.FALSE));
+            return;
+        }
+
+        Set<Long> postsIds = new HashSet<>();
+        SafesUtil.ofList(responses).forEach(response -> postsIds.add(response.getId()));
+        Set<Long> collectedPostsIds = collectRepository.getCollectedPostsIds(loginUser.getId(), postsIds);
+        SafesUtil.ofList(responses).forEach(response -> response.setIsCollected(collectedPostsIds.contains(response.getId())));
     }
 
     @IsLogin(role = UserRoleEn.ADMIN)
@@ -260,6 +311,9 @@ public class ArticleManager extends AbstractPostsManager {
         response.setIsLiking(ObjectUtils.isEmpty(loginUser)
                 ? Boolean.FALSE
                 : likeRepository.get(id, loginUser.getId()) != null);
+        response.setIsCollected(ObjectUtils.isEmpty(loginUser)
+                ? Boolean.FALSE
+                : collectRepository.get(id, loginUser.getId()) != null);
         return response;
     }
 

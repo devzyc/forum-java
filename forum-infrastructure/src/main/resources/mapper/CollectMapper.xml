@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="pub.developers.forum.infrastructure.dal.dao.CollectDAO">
+
+    <resultMap id="resultMap" type="pub.developers.forum.infrastructure.dal.dataobject.CollectDO">
+        <id column="id" property="id"/>
+        <id column="is_delete" property="isDelete"/>
+        <id column="create_at" property="createAt"/>
+        <id column="update_at" property="updateAt"/>
+
+        <result column="posts_id" property="postsId"/>
+        <result column="user_id" property="userId"/>
+    </resultMap>
+
+    <sql id="table">forum_collect</sql>
+
+    <sql id="all_column">id, is_delete, create_at, update_at, posts_id, user_id</sql>
+
+    <insert id="insert" parameterType="pub.developers.forum.infrastructure.dal.dataobject.CollectDO" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO <include refid="table"/>
+        ( posts_id, user_id, create_at )
+        VALUES
+        (
+        #{postsId},
+        #{userId},
+        #{createAt}
+        )
+    </insert>
+
+    <select id="queryByPostsAndUser" resultMap="resultMap">
+        SELECT <include refid="all_column"/>
+        FROM <include refid="table"/>
+        WHERE posts_id = #{postsId}
+        AND user_id = #{userId}
+        AND is_delete = 0
+        LIMIT 1
+    </select>
+
+    <delete id="delete">
+        DELETE FROM <include refid="table"/>
+        WHERE id = #{id}
+    </delete>
+
+    <select id="getCollectedPostIds" resultType="long">
+        SELECT posts_id
+        FROM <include refid="table"/>
+        WHERE user_id = #{userId}
+        AND is_delete = 0
+        AND posts_id IN
+        <foreach collection="postsIds" item="postsId" open="(" separator="," close=")">
+            #{postsId}
+        </foreach>
+    </select>
+
+    <!-- 指定用户收藏的帖子 id：关联 forum_posts 过滤软删帖子，避免分页空洞与 hasMore 误判；排序按收藏时间倒序 -->
+    <select id="pageCollectedPostIds" resultType="long">
+        SELECT c.posts_id
+        FROM <include refid="table"/> c
+        INNER JOIN forum_posts p ON p.id = c.posts_id AND p.is_delete = 0
+        WHERE c.is_delete = 0
+        AND c.user_id = #{userId}
+        ORDER BY c.create_at DESC, c.id DESC
+    </select>
+
+</mapper>

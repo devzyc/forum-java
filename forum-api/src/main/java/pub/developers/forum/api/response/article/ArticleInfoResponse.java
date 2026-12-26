@@ -59,5 +59,10 @@ public class ArticleInfoResponse implements Serializable {
      */
     private Boolean isLiking;
 
+    /**
+     * 当前登录用户是否已收藏该帖子（游客固定 false）
+     */
+    private Boolean isCollected;
+
     private List<TagVO> tags;
 }

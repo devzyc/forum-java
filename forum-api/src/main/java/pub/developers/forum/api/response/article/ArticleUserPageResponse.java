@@ -60,6 +60,11 @@ public class ArticleUserPageResponse implements Serializable {
     private Boolean isLiking;
 
     /**
+     * 当前登录用户是否已收藏该帖子（游客固定 false）
+     */
+    private Boolean isCollected;
+
+    /**
      * 条目来源标记：SELF（自己刚发的）/ HOT（热门推荐位）/ TIME（时间倒序位）；
      * 仅混排推荐接口（mixRecommend=true）下发，普通列表接口为 null
      */
