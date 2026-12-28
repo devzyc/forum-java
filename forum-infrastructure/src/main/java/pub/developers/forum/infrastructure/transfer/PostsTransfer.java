@@ -1,5 +1,6 @@
 package pub.developers.forum.infrastructure.transfer;
 
+import com.alibaba.fastjson.JSON;
 import org.springframework.util.ObjectUtils;
 import pub.developers.forum.common.support.SafesUtil;
 import pub.developers.forum.domain.entity.*;
@@ -31,7 +32,6 @@ public class PostsTransfer {
                 }
 
                 Posts posts = Posts.builder()
-                        .headImg(postsDO.getHeadImg())
                         .marrow(postsDO.getMarrow())
                         .official(postsDO.getOfficial())
                         .sort(postsDO.getSort())
@@ -107,7 +107,6 @@ public class PostsTransfer {
     public static PostsDO toPostsDO(Article article) {
         PostsDO postsDO = PostsDO.builder()
                 .commentId(0L)
-                .headImg(article.getHeadImg())
                 .marrow(article.getMarrow())
                 .official(article.getOfficial())
                 .sort(article.getSort())
@@ -126,13 +125,14 @@ public class PostsTransfer {
         postsDO.setAuthorId(basePosts.getAuthor().getId());
         postsDO.setComments(basePosts.getComments());
         postsDO.setHtmlContent(basePosts.getHtmlContent() != null ? basePosts.getHtmlContent() : "");
+        // images 以 JSON 数组字符串落库；null 原样透传（编辑时不传则不更新该列，清空图片需显式传 []）
+        postsDO.setImages(basePosts.getImages() != null ? JSON.toJSONString(basePosts.getImages()) : null);
         postsDO.setTitle(basePosts.getTitle());
         postsDO.setViews(basePosts.getViews());
     }
 
     public static Article toArticle(PostsDO postsDO, User user, List<Tag> tags) {
         Article article = Article.builder()
-                .headImg(postsDO.getHeadImg())
                 .marrow(postsDO.getMarrow())
                 .official(postsDO.getOfficial())
                 .sort(postsDO.getSort())
@@ -180,6 +180,10 @@ public class PostsTransfer {
 
         basePosts.setTitle(postsDO.getTitle());
         basePosts.setHtmlContent(postsDO.getHtmlContent());
+        // 存量行 images 可能为 NULL/空串，统一解析为空列表，保证出参恒为数组
+        basePosts.setImages(ObjectUtils.isEmpty(postsDO.getImages())
+                ? new ArrayList<>()
+                : JSON.parseArray(postsDO.getImages(), String.class));
         basePosts.setComments(postsDO.getComments());
         basePosts.setLikeCount(postsDO.getLikeCount());
         basePosts.setViews(postsDO.getViews());

@@ -17,6 +17,11 @@ import org.springframework.beans.BeanUtils;
 @NoArgsConstructor
 public class Article extends BasePosts {
 
+    /**
+     * @deprecated 论坛时代的帖子封面图，图文分离改造后已废弃：保存不再写入、查询不再下发，
+     * 字段与存量数据保留不删，以备后续复用
+     */
+    @Deprecated
     private String headImg;
 
     private Boolean official;

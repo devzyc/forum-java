@@ -102,6 +102,7 @@ CREATE TABLE `forum_posts` (
   `author_id` bigint(11) NOT NULL COMMENT '作者ID',
   `title` varchar(256) NOT NULL COMMENT '标题',
   `html_content` longtext NULL COMMENT 'html内容',
+  `images` text NULL COMMENT '帖子图片图床URL列表(JSON数组字符串),最多9张',
   `views` bigint(11) NOT NULL DEFAULT '0' COMMENT '浏览量',
   `like_count` bigint(11) NOT NULL DEFAULT '0' COMMENT '点赞数',
   `comments` bigint(11) NOT NULL DEFAULT '0' COMMENT '评论量',
@@ -247,5 +248,6 @@ CREATE TABLE `forum_config` (
 
 ALTER TABLE forum_user ADD `source` varchar(64) default 'REGISTER' COMMENT '来源' AFTER `sex`;
 ALTER TABLE forum_user ADD `ext` blob COMMENT '扩展信息' AFTER `signature`;
+ALTER TABLE forum_posts ADD `images` text NULL COMMENT '帖子图片图床URL列表(JSON数组字符串),最多9张' AFTER `html_content`;
 
 SET FOREIGN_KEY_CHECKS = 1;

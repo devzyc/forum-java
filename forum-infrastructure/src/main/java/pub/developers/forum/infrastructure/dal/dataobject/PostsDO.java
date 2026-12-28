@@ -22,12 +22,21 @@ public class PostsDO extends BaseDO {
 
     private String htmlContent;
 
+    /**
+     * 帖子图片图床 URL 列表，库里以 JSON 数组字符串存储（如 ["https://cdn.xxx.com/1.jpg"]），可空
+     */
+    private String images;
+
     private Long views;
 
     private Long likeCount;
 
     private Long comments;
 
+    /**
+     * @deprecated 论坛时代的帖子封面图，图文分离改造后已废弃：不再写入新值、不再下发，列与存量数据保留
+     */
+    @Deprecated
     private String headImg;
 
     private Boolean official;

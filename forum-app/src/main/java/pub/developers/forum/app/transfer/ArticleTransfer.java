@@ -10,6 +10,7 @@ import pub.developers.forum.domain.entity.Article;
 import pub.developers.forum.domain.entity.Tag;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -29,9 +30,10 @@ public class ArticleTransfer {
                 .comments(article.getComments())
                 .createAt(article.getCreateAt())
                 .updateAt(article.getUpdateAt())
-                .headImg(article.getHeadImg())
                 .id(article.getId())
                 .htmlContent(article.getHtmlContent())
+                // 无图恒为空数组下发，前端无需判空；headImg 已废弃不再下发
+                .images(article.getImages() != null ? article.getImages() : Collections.emptyList())
                 .marrow(article.getMarrow())
                 .official(article.getOfficial())
                 .tags(tags(article.getTags()))
@@ -51,9 +53,10 @@ public class ArticleTransfer {
                     .comments(article.getComments())
                     .createAt(article.getCreateAt())
                     .updateAt(article.getUpdateAt())
-                    .headImg(article.getHeadImg())
                     .id(article.getId())
                     .introduction(article.getHtmlContent())
+                    // 无图恒为空数组下发，前端无需判空；headImg 已废弃不再下发
+                    .images(article.getImages() != null ? article.getImages() : Collections.emptyList())
                     .marrow(article.getMarrow())
                     .official(article.getOfficial())
                     .tags(tags(article.getTags()))
@@ -75,11 +78,12 @@ public class ArticleTransfer {
     }
 
     public static Article toArticle(ArticleSaveArticleRequest request, Set<Tag> selectTags, Boolean update, Long sort) {
-        Article article = Article.builder()
-                .headImg(request.getHeadImg())
-                .build();
+        Article article = new Article();
         article.setId(request.getId());
         article.setHtmlContent(request.getHtmlContent());
+        // headImg 已废弃：保存接口不再读取请求里的 headImg，也不再写入库（存量列保留）
+        // images 保留 null 语义：编辑时不传则不更新该列（XML 按 null 跳过），新增时由底层落 NULL、读取归一为 []
+        article.setImages(request.getImages());
         article.setTags(selectTags);
         article.setTitle(request.getTitle());
         article.setAuthor(LoginUserContext.getUser());

@@ -8,6 +8,7 @@ import pub.developers.forum.domain.entity.Comment;
 import pub.developers.forum.domain.entity.Posts;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -38,9 +39,10 @@ public class PostsTransfer {
                     .authorNickname(posts.getAuthor().getNickname())
                     .comments(posts.getComments())
                     .createAt(posts.getCreateAt())
-                    .headImg(posts.getHeadImg())
                     .id(posts.getId())
                     .introduction(posts.getHtmlContent())
+                    // 无图恒为空数组下发，前端无需判空；headImg 已废弃不再下发
+                    .images(posts.getImages() != null ? posts.getImages() : Collections.emptyList())
                     .marrow(posts.getMarrow())
                     .official(posts.getOfficial())
                     .tags(SafesUtil.ofSet(posts.getTags()).stream().map(tag -> {

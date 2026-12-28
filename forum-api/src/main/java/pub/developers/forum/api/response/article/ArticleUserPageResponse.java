@@ -1,5 +1,6 @@
 package pub.developers.forum.api.response.article;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -33,6 +34,16 @@ public class ArticleUserPageResponse implements Serializable {
 
     private String introduction;
 
+    /**
+     * 帖子图片图床 URL 列表，数组顺序即展示顺序，第一张为封面；无图时恒为空数组 []（不返回 null、不省略字段）
+     */
+    private List<String> images;
+
+    /**
+     * @deprecated 论坛时代的帖子封面图，图文分离改造后已废弃，不再下发（恒为 null）
+     */
+    @Deprecated
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private String headImg;
 
     private Long authorId;

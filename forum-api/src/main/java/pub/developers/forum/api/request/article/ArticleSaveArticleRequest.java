@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -25,6 +26,17 @@ public class ArticleSaveArticleRequest implements Serializable {
 
     private String htmlContent;
 
+    /**
+     * 帖子图片图床 URL 列表（七牛云上传后返回的 URL），数组顺序即展示顺序，第一张为封面；
+     * 0~9 张，可不传或传空数组（无图帖子）；单张也以长度为 1 的数组传入，不再拼进 htmlContent
+     */
+    private List<String> images;
+
+    /**
+     * @deprecated 论坛时代的帖子封面图，图文分离改造后已废弃：保存接口不再读取该字段，
+     * 列表/详情也不再下发；字段保留仅为兼容存量契约，后续如需启用可复用
+     */
+    @Deprecated
     private String headImg;
 
     private Set<Long> tagIds;

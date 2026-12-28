@@ -2,6 +2,7 @@ package pub.developers.forum.domain.entity;
 
 import lombok.Data;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -17,6 +18,12 @@ public class BasePosts extends BaseEntity {
     private String title;
 
     private String htmlContent;
+
+    /**
+     * 帖子图片图床 URL 列表（顺序即展示顺序，最多 9 张），图文分离后正文不再携图；
+     * 出参时恒为非 null（无图为空列表）
+     */
+    private List<String> images;
 
     private Set<Tag> tags;
 

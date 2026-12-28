@@ -68,6 +68,8 @@ public enum ErrorCodeEn {
     MESSAGE_QIYE_WX_SEND_FAIL(6995, "发送企业微信群机器人消息异常"),
 
     ARTICLE_NOT_EXIST(5998, "文章不存在"),
+    // 图文分离：帖子图片最多 9 张（九宫格上限），0 张合法（纯文字帖）
+    ARTICLE_IMAGE_COUNT_EXCEED(5997, "图片数量超过上限，单个帖子最多 9 张"),
     FILE_UPLOAD_FAIL(4998, "文件上传失败"),
     FILE_UPLOAD_NOT_SUPPORT_IMG_TYPE(4997, "不支持的图片类型"),
 
