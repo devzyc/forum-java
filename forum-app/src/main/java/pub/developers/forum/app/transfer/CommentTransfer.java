@@ -113,7 +113,7 @@ public class CommentTransfer {
                 postsSummary = UserCommentPageResponse.PostsSummary.builder()
                         .id(posts.getId())
                         .title(posts.getTitle())
-                        // 无图恒为空数组下发；headImg 已废弃，摘要封面改取 images[0] 由前端自行处理
+                        // 无图恒为空数组下发；postAvatar 已废弃，摘要封面改取 images[0] 由前端自行处理
                         .images(posts.getImages() != null ? posts.getImages() : Collections.emptyList())
                         .authorId(posts.getAuthorId())
                         .authorNickname(ObjectUtils.isEmpty(postsAuthor) ? null : postsAuthor.getNickname())

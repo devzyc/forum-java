@@ -50,7 +50,7 @@
 | `auditState` | String | `PASS` 通过 / `WAIT` 待审核 / `REJECT` 驳回（谁能看到非 PASS 见注意事项第 3 条） |
 | `title` | String | 标题 |
 | `introduction` | String | 摘要 |
-| `headImg` | String | 头图链接 |
+| `images` | Array | 帖子图片图床 URL 列表，第一张为封面；无图恒为 `[]`（废弃字段 `postAvatar` 已不再下发） |
 | `authorId` | Long | 作者 ID（恒等于路径参数 uid） |
 | `authorNickname` | String | 作者昵称 |
 | `authorAvatar` | String | 作者头像 |

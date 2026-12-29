@@ -106,7 +106,7 @@ for key, nick, hobby, posts in USERS:
         tag_ids = [tag_map[n] for n in tnames if n in tag_map]
         sr = post("/article-rest/save", {
             "typeId": 1, "title": title, "contentType": "MARKDOWN",
-            "markdownContent": md, "htmlContent": html, "headImg": "", "tagIds": tag_ids
+            "markdownContent": md, "htmlContent": html, "postAvatar": "", "tagIds": tag_ids
         }, token=tok)
         assert sr["code"] == 200, (title, sr)
         print(f"发帖成功 postId={sr['data']} [{nick} uid={uid}] {title[:20]}")

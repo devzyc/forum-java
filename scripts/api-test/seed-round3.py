@@ -12,7 +12,7 @@ for k in ["cat","geek","chef","hike","luxe","uncle","pixel","kitty","pretty","fo
 def save_post(key, title, md, tag_ids):
     html = "".join(f"<p>{line.strip()}</p>" for line in md.split("\n") if line.strip())
     payload = {"typeId": 1, "title": title, "contentType": "MARKDOWN",
-               "markdownContent": md, "htmlContent": html, "headImg": "", "tagIds": tag_ids}
+               "markdownContent": md, "htmlContent": html, "postAvatar": "", "tagIds": tag_ids}
     req = urllib.request.Request(f"{BASE}/article-rest/save",
         data=json.dumps(payload).encode("utf-8"),
         headers={"Content-Type": "application/json", "token": toks[key]})

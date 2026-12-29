@@ -37,7 +37,7 @@ public class ArticleSaveArticleRequest implements Serializable {
      * 列表/详情也不再下发；字段保留仅为兼容存量契约，后续如需启用可复用
      */
     @Deprecated
-    private String headImg;
+    private String postAvatar;
 
     private Set<Long> tagIds;
 

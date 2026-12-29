@@ -48,7 +48,7 @@
 | `id` | number | 帖子 ID（前端渲染 key 与按 id 去重的依据） |
 | `title` | string | 帖子标题 |
 | `introduction` | string | 帖子正文摘要（含 HTML 标签） |
-| `headImg` | string | 封面图链接（可能为空字符串） |
+| `images` | array | 帖子图片图床 URL 列表，第一张为封面；无图恒为 `[]`（废弃字段 `postAvatar` 已不再下发） |
 | `authorId` | number | 帖子作者 ID（不一定是当前登录用户，收藏的是别人或自己的帖子都有可能） |
 | `authorNickname` | string | 帖子作者昵称 |
 | `authorAvatar` | string | 帖子作者头像 |
@@ -167,7 +167,7 @@ curl -s -X POST http://127.0.0.1:8080/collect/cancel/151 -H "token: $TOKEN"
         "marrow": false,
         "title": "🍕周末在家烤披萨，孩子抢着吃",
         "introduction": "<p>饼底提前一晚冷藏发酵……</p>",
-        "headImg": "",
+        "images": [],
         "authorId": 21,
         "authorNickname": "烤箱大叔",
         "authorAvatar": "https://sdn.geekzu.org/avatar/331fbbe06fe9553c9d11fe78b1265c9f?d=retro",

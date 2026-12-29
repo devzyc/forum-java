@@ -65,7 +65,7 @@ post_ids = []
 for author, title, md, tags in POSTS:
     html = "".join(f"<p>{line.strip()}</p>" for line in md.split("\n") if line.strip())
     r = api("/article-rest/save", {"typeId": 1, "title": title, "contentType": "MARKDOWN",
-                                   "markdownContent": md, "htmlContent": html, "headImg": "",
+                                   "markdownContent": md, "htmlContent": html, "postAvatar": "",
                                    "tagIds": tags}, token=toks[author])
     assert r["code"] == 200, (title, r)
     post_ids.append((r["data"], author, title))

@@ -49,7 +49,7 @@
 | `id` | Long | 帖子 ID（列表主键，前端按它去重与渲染 key） |
 | `title` | String | 帖子标题 |
 | `introduction` | String | 帖子正文摘要（含 HTML 标签） |
-| `headImg` | String | 封面图链接（可能为空字符串） |
+| `images` | Array | 帖子图片图床 URL 列表，第一张为封面；无图恒为 `[]`（废弃字段 `postAvatar` 已不再下发） |
 | `authorId` | Long | **帖子作者的 ID**（注意：不等于路径参数 `userId`，`userId` 是点赞人） |
 | `authorNickname` | String | 帖子作者昵称 |
 | `authorAvatar` | String | 帖子作者头像 |
@@ -110,7 +110,7 @@ curl -s "http://127.0.0.1:8080/like/user/11?offset=10&limit=10" \
         "top": false,
         "marrow": false,
         "title": "🧋办公室自制奶茶升级版，加了真茶叶",
-        "headImg": "",
+        "images": [],
         "authorId": 20,
         "authorNickname": "干饭姑娘",
         "authorAvatar": "https://sdn.geekzu.org/avatar/9c8ca662984ca7950127c495d015b653?d=retro",

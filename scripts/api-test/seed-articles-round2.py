@@ -12,7 +12,7 @@ def load_token(key):
 def save_post(tok, title, md, html, tag_ids):
     payload = {
         "typeId": 1, "title": title, "contentType": "MARKDOWN",
-        "markdownContent": md, "htmlContent": html, "headImg": "",
+        "markdownContent": md, "htmlContent": html, "postAvatar": "",
         "tagIds": tag_ids,
     }
     req = urllib.request.Request(

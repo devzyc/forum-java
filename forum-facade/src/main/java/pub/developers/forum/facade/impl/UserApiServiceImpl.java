@@ -125,10 +125,8 @@ public class UserApiServiceImpl implements UserApiService {
         return ResultModelUtil.success();
     }
     @Override
-    public ResultModel updateHeadImg(String linkFilenameData) {
-
-
-        userManager.updateHeadimg(linkFilenameData);
+    public ResultModel updateAvatar(String avatarUrl) {
+        userManager.updateAvatar(avatarUrl);
         return ResultModelUtil.success();
     }
 

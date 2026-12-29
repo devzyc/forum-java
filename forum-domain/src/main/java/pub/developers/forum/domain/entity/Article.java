@@ -22,7 +22,7 @@ public class Article extends BasePosts {
      * 字段与存量数据保留不删，以备后续复用
      */
     @Deprecated
-    private String headImg;
+    private String postAvatar;
 
     private Boolean official;
 

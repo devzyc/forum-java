@@ -158,9 +158,9 @@ Header: token: <token>
 ### 3.8 场景 F：头像 / 图片上传
 
 ```
-POST /user-rest/update-headimg
+POST /user-rest/update-avatar
 Header: token: <token>        ← header 通道对 multipart 同样有效
-formData: { file: <图片> }
+formData: { avatar: <图片> }
 ```
 
 - `wx.uploadFile` 支持 `header`，与 `wx.request` 共用注入逻辑。
@@ -385,7 +385,7 @@ if (pm.response.code === 401 && !pm.request._retriedForExpiredToken) {
 
 ### 10.2 上传接口先传文件、后校登录（决策：不修）
 
-`/user-rest/update-headimg`、`/file-rest/upload` 在 controller 层就把图传给七牛，`@IsLogin` 要到 `FileManager`/`UserManager` 才生效，未登录者可直连接口往云存储写文件。
+`/user-rest/update-avatar`、`/file-rest/upload` 在 controller 层就把图传给七牛，`@IsLogin` 要到 `FileManager`/`UserManager` 才生效，未登录者可直连接口往云存储写文件。
 
 **拍板结论**：一般用户经小程序前端天然拦截（未登录无入口）；懂技术直连接口滥用属可接受风险，论坛体量下损伤有限，不做后端改造。若后续七牛账单异常再回来收敛。
 

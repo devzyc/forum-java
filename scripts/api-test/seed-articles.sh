@@ -9,7 +9,7 @@ import sys, json, urllib.request
 tok, title, md, html, tags = sys.argv[1:6]
 payload = {
     "typeId": 1, "title": title, "contentType": "MARKDOWN",
-    "markdownContent": md, "htmlContent": html, "headImg": "",
+    "markdownContent": md, "htmlContent": html, "postAvatar": "",
     "tagIds": [int(t) for t in tags.split(",")]
 }
 req = urllib.request.Request("http://127.0.0.1:8080/article-rest/save",

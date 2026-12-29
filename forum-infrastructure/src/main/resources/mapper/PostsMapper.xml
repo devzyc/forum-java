@@ -15,7 +15,7 @@
         <result column="views" property="views"/>
         <result column="like_count" property="likeCount"/>
         <result column="comments" property="comments"/>
-        <result column="head_img" property="headImg"/>
+        <result column="head_img" property="postAvatar"/>
         <result column="official" property="official"/>
         <result column="top" property="top"/>
         <result column="sort" property="sort"/>
@@ -52,8 +52,8 @@
             <if test="comments != null">
                 and comments = #{comments}
             </if>
-            <if test="headImg != null">
-                and head_img = #{headImg}
+            <if test="postAvatar != null">
+                and head_img = #{postAvatar}
             </if>
             <if test="official != null">
                 and official = #{official}
@@ -114,7 +114,7 @@
 
     <insert id="insert" useGeneratedKeys="true" keyColumn="id" keyProperty="id" parameterType="pub.developers.forum.infrastructure.dal.dataobject.PostsDO">
         INSERT INTO <include refid="table_name"/>
-        <!-- head_img 已废弃且列为 NOT NULL DEFAULT ''：INSERT 不列该列，由 DB 默认空串兜底，不再写入请求值 -->
+        <!-- head_img（废弃封面列，Java 字段 postAvatar）已废弃且列为 NOT NULL DEFAULT ''：INSERT 不列该列，由 DB 默认空串兜底，不再写入请求值 -->
         ( author_id, title, html_content, images,
         views, like_count, comments, official, top, sort, marrow, comment_id, create_at )
         VALUES
@@ -161,7 +161,7 @@
             <if test ='null != views'>views = #{views},</if>
             <if test ='null != likeCount'>like_count = #{likeCount},</if>
             <if test ='null != comments'>comments = #{comments},</if>
-            <if test ='null != headImg'>head_img = #{headImg},</if>
+            <if test ='null != postAvatar'>head_img = #{postAvatar},</if>
             <if test ='null != official'>official = #{official},</if>
             <if test ='null != top'>top = #{top},</if>
             <if test ='null != sort'>sort = #{sort},</if>

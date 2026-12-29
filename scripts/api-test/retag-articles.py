@@ -51,7 +51,7 @@ def update_tags(pid, add_ids):
         "id": pid,
         "title": detail["title"],
         "htmlContent": detail["htmlContent"],
-        "headImg": detail.get("headImg") or "",
+        "postAvatar": detail.get("postAvatar") or "",
         "tagIds": tag_ids,
     }
     req = urllib.request.Request(f"{BASE}/article-rest/save",

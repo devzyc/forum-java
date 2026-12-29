@@ -87,15 +87,19 @@ public class UserRestController {
         return userApiService.updateInfo(updateInfoRequest);
     }
 
-    @PostMapping("/update-headimg")
-    public ResultModel ResultModelupdateHeadImg(MultipartFile file) throws IOException {
-        //获取原始文件名
+    /**
+     * 上传并更新当前登录用户头像（首次设置与换头像二合一）
+     * <p>
+     * 入参为 multipart 表单文件字段 avatar，服务端先传图床再写库，不单独返回图片 URL
+     */
+    @PostMapping("/update-avatar")
+    public ResultModel updateAvatar(@RequestParam("avatar") MultipartFile file) throws IOException {
         String originalFilename = file.getOriginalFilename();
-        ResultModel<String> linkFilename = updateHeadimg(file, originalFilename);
-        return userApiService.updateHeadImg(linkFilename.getData());
+        ResultModel<String> avatarLink = uploadAvatar(file, originalFilename);
+        return userApiService.updateAvatar(avatarLink.getData());
     }
 
-    private ResultModel<String> updateHeadimg(MultipartFile file, String originalFilename) {
+    private ResultModel<String> uploadAvatar(MultipartFile file, String originalFilename) {
         String fileType = file.getContentType();
         boolean isAllowType = false;
         for (String allowType : ALLOW_TYPES) {

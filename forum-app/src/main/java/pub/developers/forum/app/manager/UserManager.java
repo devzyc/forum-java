@@ -232,18 +232,14 @@ public class UserManager extends AbstractLoginManager {
 
     /**
      * 用户更新头像
-     * @param request
+     * @param avatarUrl 头像图片图床 URL
      */
     @IsLogin
     @Transactional
-    public void updateHeadimg(String linkFilenameData) {
+    public void updateAvatar(String avatarUrl) {
         User loginUser = LoginUserContext.getUser();
 
-       /* User user = userRepository.getByEmail(request.getEmail());
-        if (!ObjectUtils.isEmpty(user)) {
-            CheckUtil.isFalse(user.getId().equals(loginUser.getId()), ErrorCodeEn.USER_REGISTER_EMAIL_IS_EXIST);
-        }*/
-        loginUser.setAvatar(linkFilenameData);
+        loginUser.setAvatar(avatarUrl);
         // 更新缓存中登录用户信息
         updateCacheUser(loginUser);
         userRepository.update(loginUser);

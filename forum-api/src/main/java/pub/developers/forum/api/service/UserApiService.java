@@ -55,7 +55,7 @@ public interface UserApiService {
 
     ResultModel updateInfo(UserUpdateInfoRequest request);
 
-    ResultModel updateHeadImg(String linkFilenameData);
+    ResultModel updateAvatar(String avatarUrl);
 
     ResultModel updatePwd(UserUpdatePwdRequest request);
 

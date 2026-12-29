@@ -214,7 +214,7 @@ public class CommentManager {
      * 分页查询指定用户名下的全部评论（含一级评论与回复，offset + limit 滚动分页，create_at 倒序）
      * 每条目随带所属帖子摘要 posts 与被回复人 respondent（仅回复条目有值）；
      * 存活帖子给全量摘要（含 id 与 createAt），帖子已被作者软删时给坍缩版摘要
-     * （id 为 null，title/headImg/作者三件套/createAt 保留，支撑用户回看自己 UGC 的上下文）；
+     * （id 为 null，title/postAvatar/作者三件套/createAt 保留，支撑用户回看自己 UGC 的上下文）；
      * 数据拉空直接返回空列表不报错，并发新增导致的条目重复由前端按 id 去重
      */
     public ScrollPageResponseModel<UserCommentPageResponse> pageByUser(Long userId, Integer offset, Integer limit) {

@@ -6,5 +6,5 @@ ALTER TABLE forum_posts
     ADD COLUMN `images` text NULL COMMENT '帖子图片图床URL列表(JSON数组字符串),最多9张' AFTER `html_content`;
 
 -- 说明：
--- 1. head_img 列保留不删（论坛时代封面图，已废弃不再写入新值、不再下发），存量数据不动；
+-- 1. head_img 列保留不删（论坛时代封面图，已废弃不再写入新值、不再下发；Java 侧字段已改名 postAvatar，靠 mapper 显式映射），存量数据不动；
 -- 2. 历史帖子图片混在 html_content 里的 <img> 不做自动迁移，老帖 images 为空数组，前端按无图渲染。

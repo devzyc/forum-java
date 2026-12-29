@@ -44,7 +44,7 @@ public class ArticleInfoResponse implements Serializable {
      */
     @Deprecated
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    private String headImg;
+    private String postAvatar;
 
     private Long authorId;
 

@@ -32,7 +32,7 @@ public class PostsVO implements Serializable {
      */
     @Deprecated
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    private String headImg;
+    private String postAvatar;
 
     /**
      * 帖子图片图床 URL 列表，数组顺序即展示顺序，第一张为封面；无图时恒为空数组 []（不返回 null、不省略字段）

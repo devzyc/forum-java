@@ -32,7 +32,7 @@ public class ArticleTransfer {
                 .updateAt(article.getUpdateAt())
                 .id(article.getId())
                 .htmlContent(article.getHtmlContent())
-                // 无图恒为空数组下发，前端无需判空；headImg 已废弃不再下发
+                // 无图恒为空数组下发，前端无需判空；postAvatar 已废弃不再下发
                 .images(article.getImages() != null ? article.getImages() : Collections.emptyList())
                 .marrow(article.getMarrow())
                 .official(article.getOfficial())
@@ -55,7 +55,7 @@ public class ArticleTransfer {
                     .updateAt(article.getUpdateAt())
                     .id(article.getId())
                     .introduction(article.getHtmlContent())
-                    // 无图恒为空数组下发，前端无需判空；headImg 已废弃不再下发
+                    // 无图恒为空数组下发，前端无需判空；postAvatar 已废弃不再下发
                     .images(article.getImages() != null ? article.getImages() : Collections.emptyList())
                     .marrow(article.getMarrow())
                     .official(article.getOfficial())
@@ -81,7 +81,7 @@ public class ArticleTransfer {
         Article article = new Article();
         article.setId(request.getId());
         article.setHtmlContent(request.getHtmlContent());
-        // headImg 已废弃：保存接口不再读取请求里的 headImg，也不再写入库（存量列保留）
+        // postAvatar 已废弃：保存接口不再读取请求里的 postAvatar，也不再写入库（存量列保留）
         // images 保留 null 语义：编辑时不传则不更新该列（XML 按 null 跳过），新增时由底层落 NULL、读取归一为 []
         article.setImages(request.getImages());
         article.setTags(selectTags);

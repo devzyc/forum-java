@@ -37,7 +37,7 @@ public class PostsDO extends BaseDO {
      * @deprecated 论坛时代的帖子封面图，图文分离改造后已废弃：不再写入新值、不再下发，列与存量数据保留
      */
     @Deprecated
-    private String headImg;
+    private String postAvatar;
 
     private Boolean official;
 

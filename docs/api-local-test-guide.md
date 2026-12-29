@@ -74,7 +74,7 @@ curl -s -X POST http://127.0.0.1:8080/article-rest/save \
     "contentType": "MARKDOWN",
     "markdownContent": "# Hello World\n这是一篇测试文章",
     "htmlContent": "<h1>Hello World</h1>",
-    "headImg": "",
+    "images": [],
     "tagIds": [188, 189]
   }' | jq '.'
 ```

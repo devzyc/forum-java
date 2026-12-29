@@ -41,7 +41,7 @@ public class PostsTransfer {
                     .createAt(posts.getCreateAt())
                     .id(posts.getId())
                     .introduction(posts.getHtmlContent())
-                    // 无图恒为空数组下发，前端无需判空；headImg 已废弃不再下发
+                    // 无图恒为空数组下发，前端无需判空；postAvatar 已废弃不再下发
                     .images(posts.getImages() != null ? posts.getImages() : Collections.emptyList())
                     .marrow(posts.getMarrow())
                     .official(posts.getOfficial())
