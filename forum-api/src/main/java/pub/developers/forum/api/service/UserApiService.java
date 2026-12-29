@@ -53,6 +53,9 @@ public interface UserApiService {
 
     ResultModel logout(UserTokenLogoutRequest request);
 
+    /**
+     * 修改用户资料（nickname/email/signature 均可选，增量更新，只传需要改的字段即可）
+     */
     ResultModel updateInfo(UserUpdateInfoRequest request);
 
     ResultModel updateAvatar(String avatarUrl);

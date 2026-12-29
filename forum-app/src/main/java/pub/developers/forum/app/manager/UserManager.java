@@ -217,9 +217,12 @@ public class UserManager extends AbstractLoginManager {
     public void updateInfo(UserUpdateInfoRequest request) {
         User loginUser = LoginUserContext.getUser();
 
-        User user = userRepository.getByEmail(request.getEmail());
-        if (!ObjectUtils.isEmpty(user)) {
-            CheckUtil.isFalse(user.getId().equals(loginUser.getId()), ErrorCodeEn.USER_REGISTER_EMAIL_IS_EXIST);
+        // 邮箱为可选字段：仅在本次提交了邮箱时做唯一性校验（仍不允许与他人撞邮箱）
+        if (!ObjectUtils.isEmpty(request.getEmail())) {
+            User user = userRepository.getByEmail(request.getEmail());
+            if (!ObjectUtils.isEmpty(user)) {
+                CheckUtil.isFalse(user.getId().equals(loginUser.getId()), ErrorCodeEn.USER_REGISTER_EMAIL_IS_EXIST);
+            }
         }
 
         User updateUser = UserTransfer.toUser(loginUser, request);

@@ -87,9 +87,16 @@ public class UserTransfer {
     }
 
     public static User toUser(User user, UserUpdateInfoRequest request) {
-        user.setNickname(request.getNickname());
-        user.setSignature(request.getSignature());
-        user.setEmail(request.getEmail());
+        // 增量更新：字段为 null 表示未提交，保留原值不覆盖
+        if (request.getNickname() != null) {
+            user.setNickname(request.getNickname());
+        }
+        if (request.getSignature() != null) {
+            user.setSignature(request.getSignature());
+        }
+        if (request.getEmail() != null) {
+            user.setEmail(request.getEmail());
+        }
 
         return user;
     }

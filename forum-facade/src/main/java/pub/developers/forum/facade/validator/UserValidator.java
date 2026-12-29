@@ -25,10 +25,7 @@ public class UserValidator {
     }
 
     public static void updateInfo(UserUpdateInfoRequest request) {
-        CheckUtil.checkParamToast(request, "request");
-        CheckUtil.checkParamToast(request.getEmail(), "email");
-        CheckUtil.checkParamToast(request.getNickname(), "nickname");
-        CheckUtil.checkParamToast(request.getSignature(), "signature");
+        // nickname/email/signature 均为可选字段，支持只传其一的增量更新；空请求体由 Manager 层兜底（无字段可更新时直接返回）
     }
 
     public static void updatePwd(UserUpdatePwdRequest request) {

@@ -119,6 +119,11 @@ public class UserApiServiceImpl implements UserApiService {
     @Override
     public ResultModel updateInfo(UserUpdateInfoRequest request) {
         UserValidator.updateInfo(request);
+        // 空请求体（{}）无任何可更新字段，直接幂等返回成功，不触发 DB 写入与缓存刷新
+        if (request == null
+                || (request.getNickname() == null && request.getEmail() == null && request.getSignature() == null)) {
+            return ResultModelUtil.success();
+        }
 
         userManager.updateInfo(request);
 
