@@ -54,7 +54,9 @@ import java.util.stream.Collectors;
  * 铁律：混排对<b>所有分页</b>生效，不存在「只有首屏混排、后面全是最时间序」的断层；只有池子之外才回归纯时间倒序。
  * <p>
  * 热门口径可运营切换：后台配置 ARTICLE_HOT_RULE（LIKE / COMMENT / TREND）优先，未配置时按天轮换；
- * 打分统一叠加「时间权重」+「随机抖动」，让老爆款仍能进池但难以长期霸榜，同时避免热门位过于机械。
+ * 打分统一叠加「时间权重」+「随机抖动」，让老爆款仍能进池但难以长期霸榜，同时避免热门位过于机械；
+ * 讨论热度保底：无论当前口径是哪个，评论数最高的 {@link #DISCUSS_TOP_COUNT} 条帖子都强制插队到
+ * 混排池最前 —— 保证用户随便翻一两页就能看到讨论热烈的帖子。
  *
  * @author Qiangqiang.Bian
  * @create 2026/12/25
@@ -123,6 +125,19 @@ public class ArticleMixManager {
      * 后台运营置顶帖阈值（默认 sort=1000，置顶时被置为 1）
      */
     private static final long PINNED_SORT = 1000L;
+
+    /**
+     * 讨论热度保底条数：评论数最高的 N 条帖子无视当前热门口径，强制插队到热门序列最前。
+     * <p>
+     * 口径按天轮换 + 随机抖动会让「吵架楼」类帖子在 LIKE/TREND 日完全沉底，用户刷首页时
+     * 看不到任何讨论热烈的内容；保底只占池头一小段，不改变整体 7:3 混排比例与其余帖子相对顺序
+     */
+    private static final int DISCUSS_TOP_COUNT = 5;
+
+    /**
+     * 讨论保底最低评论数门槛：站内数据冷启动期（评论普遍稀少）不至于把零评论的帖子硬顶到前排
+     */
+    private static final long DISCUSS_MIN_COMMENTS = 3L;
 
     @Resource
     private ArticleRepository articleRepository;
@@ -284,7 +299,9 @@ public class ArticleMixManager {
         }
 
         // 3. 热门候选：时间窗口内按当前口径粗排（轻量行）
-        Date since = new Date(now - HOT_WINDOW_DAYS * 24L * 60L * 1000L);
+        //    窗口换算必须用「天 → 毫秒」= 24 * 60 * 60 * 1000，此前漏乘一个 60 会把
+        //    HOT_WINDOW_DAYS 天错算成约 1/20 的窗口，几乎过滤掉全部热门候选导致混排退化为纯时间序
+        Date since = new Date(now - HOT_WINDOW_DAYS * 24L * 60L * 60L * 1000L);
         List<PostsFeedRow> hotRows = articleRepository.listHotRows(since, rule.getValue(), HOT_CANDIDATE_LIMIT);
 
         // 4. 精排：口径分 × 时间权重 × 随机抖动
@@ -297,6 +314,17 @@ public class ArticleMixManager {
         }
         scored.sort(Comparator.comparingDouble(ScoredRow::getScore).reversed()
                 .thenComparing(item -> item.getRow().getCreateAt(), Comparator.reverseOrder()));
+
+        // 4.5 讨论热度保底：评论数最高的几条强制插队到精排序最前，其余保持热度分顺序；
+        //     不管当天轮换上哪个口径，首页前两屏稳定可见讨论热烈的帖子
+        List<ScoredRow> discussTop = pickDiscussTop(scored);
+        if (!discussTop.isEmpty()) {
+            Set<Long> discussIds = discussTop.stream().map(item -> item.getRow().getId())
+                    .collect(Collectors.toSet());
+            scored.removeIf(item -> discussIds.contains(item.getRow().getId()));
+            discussTop.addAll(scored);
+            scored = discussTop;
+        }
 
         // 5. 时间序列：最新帖子序列的前 timeQuota 条
         //    最新的一批必须留在时间位：混排只是插队，不能把刚发的帖子随机甩到后面的分页，
@@ -370,6 +398,26 @@ public class ArticleMixManager {
                 hotSeq.size(), timeSeq.size(), pinned.size());
 
         return new MixPool(items, poolIds, now);
+    }
+
+    /**
+     * 讨论热度保底：从已打分的热门候选里挑评论数最高的前 {@link #DISCUSS_TOP_COUNT} 条
+     * （评论数须 ≥{@link #DISCUSS_MIN_COMMENTS}，同评论数按发布时间倒序）。
+     * <p>
+     * 热门候选 SQL 本身就是近 {@link #HOT_WINDOW_DAYS} 天数据的 top {@link #HOT_CANDIDATE_LIMIT}，
+     * 评论多的帖子必然在其中，内存挑选即可，不需要额外查库
+     */
+    private List<ScoredRow> pickDiscussTop(List<ScoredRow> scored) {
+        return scored.stream()
+                .filter(item -> commentCount(item.getRow()) >= DISCUSS_MIN_COMMENTS)
+                .sorted(Comparator.comparingLong((ScoredRow item) -> commentCount(item.getRow())).reversed()
+                        .thenComparing(item -> item.getRow().getCreateAt(), Comparator.reverseOrder()))
+                .limit(DISCUSS_TOP_COUNT)
+                .collect(Collectors.toList());
+    }
+
+    private long commentCount(PostsFeedRow row) {
+        return ObjectUtils.isEmpty(row.getComments()) ? 0L : row.getComments();
     }
 
     /**
