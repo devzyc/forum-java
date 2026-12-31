@@ -30,6 +30,13 @@
             <scope>runtime</scope>
             <optional>true</optional>
         </dependency>
+
+        <!-- 腾讯云 STS：给小程序签发 COS 临时上传凭证 -->
+        <dependency>
+            <groupId>com.tencentcloudapi</groupId>
+            <artifactId>tencentcloud-sdk-java-sts</artifactId>
+            <version>3.1.1322</version>
+        </dependency>
     </dependencies>
 
 

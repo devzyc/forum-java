@@ -75,6 +75,12 @@ local-run.sh
 test_forum_api.sh
 update_tags.sql
 
+# 腾讯云子用户凭证 CSV（含明文 SecretKey，禁止入库）
+docs/新建子用户信息.csv
+
+# 本地应用配置（含数据库密码、云厂商密钥等敏感信息，服务器独立维护，不进仓库）
+forum-starter/src/main/resources/application.properties
+
 # 生产环境部署配置（包含密码和密钥路径，必须 ignore）
 scripts/deploy/.env.production
 scripts/data-migration/exported-data/
