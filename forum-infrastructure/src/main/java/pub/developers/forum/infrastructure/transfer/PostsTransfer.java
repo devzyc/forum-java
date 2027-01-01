@@ -127,6 +127,7 @@ public class PostsTransfer {
         postsDO.setHtmlContent(basePosts.getHtmlContent() != null ? basePosts.getHtmlContent() : "");
         // images 以 JSON 数组字符串落库；null 原样透传（编辑时不传则不更新该列，清空图片需显式传 []）
         postsDO.setImages(basePosts.getImages() != null ? JSON.toJSONString(basePosts.getImages()) : null);
+        postsDO.setVideoKey(basePosts.getVideoKey());
         postsDO.setTitle(basePosts.getTitle());
         postsDO.setViews(basePosts.getViews());
     }
@@ -184,6 +185,7 @@ public class PostsTransfer {
         basePosts.setImages(ObjectUtils.isEmpty(postsDO.getImages())
                 ? new ArrayList<>()
                 : JSON.parseArray(postsDO.getImages(), String.class));
+        basePosts.setVideoKey(postsDO.getVideoKey());
         basePosts.setComments(postsDO.getComments());
         basePosts.setLikeCount(postsDO.getLikeCount());
         basePosts.setViews(postsDO.getViews());

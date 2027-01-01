@@ -27,6 +27,11 @@ public class PostsDO extends BaseDO {
      */
     private String images;
 
+    /**
+     * 腾讯云 COS 视频对象 Key（如 videos/xxx.mp4），可空
+     */
+    private String videoKey;
+
     private Long views;
 
     private Long likeCount;

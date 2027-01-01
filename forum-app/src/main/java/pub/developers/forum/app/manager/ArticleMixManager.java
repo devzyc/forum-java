@@ -145,6 +145,9 @@ public class ArticleMixManager {
     @Resource
     private ConfigRepository configRepository;
 
+    @Resource
+    private CosManager cosManager;
+
     /**
      * 池子重建锁，避免并发请求同时打 DB 重建池子
      */
@@ -230,8 +233,13 @@ public class ArticleMixManager {
         }
 
         List<ArticleUserPageResponse> responses = ArticleTransfer.toArticleUserPageResponses(pageArticles);
+        Map<Long, String> videoKeyMap = new HashMap<>();
+        for (Article article : pageArticles) {
+            videoKeyMap.put(article.getId(), article.getVideoKey());
+        }
         for (ArticleUserPageResponse response : responses) {
             response.setSource(sourceMap.get(response.getId()));
+            response.setPlayUrl(cosManager.buildPlayUrl(videoKeyMap.get(response.getId())));
         }
 
         // hasMore 口径与现有滚动分页一致：本次返回条数达到 limit 即视为后面还有数据

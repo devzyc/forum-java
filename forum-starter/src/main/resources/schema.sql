@@ -103,6 +103,7 @@ CREATE TABLE `forum_posts` (
   `title` varchar(256) NOT NULL COMMENT '标题',
   `html_content` longtext NULL COMMENT 'html内容',
   `images` text NULL COMMENT '帖子图片图床URL列表(JSON数组字符串),最多9张',
+  `video_key` varchar(512) NULL COMMENT '腾讯云COS视频对象Key',
   `views` bigint(11) NOT NULL DEFAULT '0' COMMENT '浏览量',
   `like_count` bigint(11) NOT NULL DEFAULT '0' COMMENT '点赞数',
   `comments` bigint(11) NOT NULL DEFAULT '0' COMMENT '评论量',

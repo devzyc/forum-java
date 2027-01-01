@@ -72,6 +72,7 @@ public enum ErrorCodeEn {
     ARTICLE_IMAGE_COUNT_EXCEED(5997, "图片数量超过上限，单个帖子最多 9 张"),
     FILE_UPLOAD_FAIL(4998, "文件上传失败"),
     FILE_UPLOAD_NOT_SUPPORT_IMG_TYPE(4997, "不支持的图片类型"),
+    COS_STS_ISSUE_FAIL(4996, "COS 临时凭证签发失败"),
 
     MESSAGE_NOT_EXIST(3999, "消息不存在"),
 

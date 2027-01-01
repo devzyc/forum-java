@@ -25,6 +25,11 @@ public class BasePosts extends BaseEntity {
      */
     private List<String> images;
 
+    /**
+     * 腾讯云 COS 视频对象 Key，可空
+     */
+    private String videoKey;
+
     private Set<Tag> tags;
 
     private Long views;

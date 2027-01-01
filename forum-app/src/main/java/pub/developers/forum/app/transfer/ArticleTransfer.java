@@ -84,6 +84,8 @@ public class ArticleTransfer {
         // postAvatar 已废弃：保存接口不再读取请求里的 postAvatar，也不再写入库（存量列保留）
         // images 保留 null 语义：编辑时不传则不更新该列（XML 按 null 跳过），新增时由底层落 NULL、读取归一为 []
         article.setImages(request.getImages());
+        article.setVideoKey(request.getVideoKey() != null && !request.getVideoKey().trim().isEmpty()
+                ? request.getVideoKey().trim() : null);
         article.setTags(selectTags);
         article.setTitle(request.getTitle());
         article.setAuthor(LoginUserContext.getUser());

@@ -12,6 +12,7 @@
         <result column="title" property="title"/>
         <result column="html_content" property="htmlContent"/>
         <result column="images" property="images"/>
+        <result column="video_key" property="videoKey"/>
         <result column="views" property="views"/>
         <result column="like_count" property="likeCount"/>
         <result column="comments" property="comments"/>
@@ -25,7 +26,7 @@
 
     <sql id="all_column">
         id, is_delete, create_at, update_at,
-        author_id, title, html_content, images,
+        author_id, title, html_content, images, video_key,
         views, like_count, comments, head_img, official, top, sort, marrow, comment_id
     </sql>
 
@@ -115,7 +116,7 @@
     <insert id="insert" useGeneratedKeys="true" keyColumn="id" keyProperty="id" parameterType="pub.developers.forum.infrastructure.dal.dataobject.PostsDO">
         INSERT INTO <include refid="table_name"/>
         <!-- head_img（废弃封面列，Java 字段 postAvatar）已废弃且列为 NOT NULL DEFAULT ''：INSERT 不列该列，由 DB 默认空串兜底，不再写入请求值 -->
-        ( author_id, title, html_content, images,
+        ( author_id, title, html_content, images, video_key,
         views, like_count, comments, official, top, sort, marrow, comment_id, create_at )
         VALUES
         (
@@ -123,6 +124,7 @@
         #{title},
         #{htmlContent},
         #{images},
+        #{videoKey},
         #{views},
         #{likeCount},
         #{comments},
@@ -158,6 +160,7 @@
             <if test ='null != htmlContent'>html_content = #{htmlContent},</if>
             <!-- images 用 != null 判断：空列表序列化为 "[]" 非 null，可正常写入覆盖旧值 -->
             <if test ='null != images'>images = #{images},</if>
+            <if test ='null != videoKey'>video_key = #{videoKey},</if>
             <if test ='null != views'>views = #{views},</if>
             <if test ='null != likeCount'>like_count = #{likeCount},</if>
             <if test ='null != comments'>comments = #{comments},</if>

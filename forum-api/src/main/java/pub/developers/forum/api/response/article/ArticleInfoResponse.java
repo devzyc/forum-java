@@ -40,6 +40,12 @@ public class ArticleInfoResponse implements Serializable {
     private List<String> images;
 
     /**
+     * 视频 MP4 CDN 播放地址；纯图文帖或 videoKey 为空时恒为空字符串 ""
+     */
+    @Builder.Default
+    private String playUrl = "";
+
+    /**
      * @deprecated 论坛时代的帖子封面图，图文分离改造后已废弃，不再下发（恒为 null），封面取 images[0]
      */
     @Deprecated

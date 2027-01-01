@@ -40,6 +40,12 @@ public class ArticleUserPageResponse implements Serializable {
     private List<String> images;
 
     /**
+     * MP4 CDN 播放地址：video_key 非空时拼接境外 CDN 域名返回，无视频时为空字符串
+     */
+    @Builder.Default
+    private String playUrl = "";
+
+    /**
      * @deprecated 论坛时代的帖子封面图，图文分离改造后已废弃，不再下发（恒为 null）
      */
     @Deprecated

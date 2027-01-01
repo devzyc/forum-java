@@ -33,6 +33,11 @@ public class ArticleSaveArticleRequest implements Serializable {
     private List<String> images;
 
     /**
+     * 腾讯云 COS 视频对象 Key（如 videos/xxx.mp4），可不传（无视频帖子）
+     */
+    private String videoKey;
+
+    /**
      * @deprecated 论坛时代的帖子封面图，图文分离改造后已废弃：保存接口不再读取该字段，
      * 列表/详情也不再下发；字段保留仅为兼容存量契约，后续如需启用可复用
      */

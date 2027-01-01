@@ -68,6 +68,9 @@ public class ArticleManager extends AbstractPostsManager {
     @Resource
     private ArticleMixManager articleMixManager;
 
+    @Resource
+    private CosManager cosManager;
+
     @IsLogin
     @Transactional
     public Long saveArticle(ArticleSaveArticleRequest request) {
@@ -126,6 +129,7 @@ public class ArticleManager extends AbstractPostsManager {
 
         List<ArticleUserPageResponse> responses = ArticleTransfer.toArticleUserPageResponses(pageResult.getList());
         fillCollectState(responses);
+        fillPlayUrl(pageResult.getList(), responses);
 
         return ScrollPageResponseModel.build(responses, hasMore);
     }
@@ -151,6 +155,7 @@ public class ArticleManager extends AbstractPostsManager {
         // isLiking 口径与其他列表一致：当前登录用户是否已点赞
         fillLikeState(responses);
         fillCollectState(responses);
+        fillPlayUrl(articles, responses);
 
         return ScrollPageResponseModel.build(responses, hasMore);
     }
@@ -176,6 +181,7 @@ public class ArticleManager extends AbstractPostsManager {
         fillLikeState(responses);
         // 本人收藏列表内条目对当前用户恒已收藏，无需重复批量查库
         responses.forEach(response -> response.setIsCollected(Boolean.TRUE));
+        fillPlayUrl(articles, responses);
 
         return ScrollPageResponseModel.build(responses, hasMore);
     }
@@ -216,8 +222,26 @@ public class ArticleManager extends AbstractPostsManager {
         // 口径与详情接口一致：登录用户返回真实点赞态（本页一次批量查库），游客/脏 token 恒 false 不查库
         fillLikeState(responses);
         fillCollectState(responses);
+        fillPlayUrl(pageResult.getList(), responses);
 
         return ScrollPageResponseModel.build(responses, hasMore);
+    }
+
+    /**
+     * 填充视频播放地址：仅 video_key 非空的条目拼接 CDN 播放地址，其余恒为空字符串（按条目 id 匹配）
+     */
+    private void fillPlayUrl(List<Article> articles, List<ArticleUserPageResponse> responses) {
+        List<Article> safeArticles = SafesUtil.ofList(articles);
+        SafesUtil.ofList(responses).forEach(response -> {
+            String videoKey = null;
+            for (Article article : safeArticles) {
+                if (article.getId().equals(response.getId())) {
+                    videoKey = article.getVideoKey();
+                    break;
+                }
+            }
+            response.setPlayUrl(cosManager.buildPlayUrl(videoKey));
+        });
     }
 
     /**
@@ -317,6 +341,7 @@ public class ArticleManager extends AbstractPostsManager {
         response.setIsCollected(ObjectUtils.isEmpty(loginUser)
                 ? Boolean.FALSE
                 : collectRepository.get(id, loginUser.getId()) != null);
+        response.setPlayUrl(cosManager.buildPlayUrl(article.getVideoKey()));
         return response;
     }
 

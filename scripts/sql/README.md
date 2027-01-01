@@ -72,6 +72,7 @@ mysql -u root -p'password' forum-java < reset/full-database-reset.sql
 
 ## 近期迁移记录
 
+- `migration/2026-12-31-add-posts-video-key.sql`：`forum_posts` 新增 `video_key`（腾讯云 COS 视频对象 Key），列表/详情接口对非空项拼接境外 CDN `playUrl`。
 - `migration/2026-12-26-user-follow-sort.sql`：`forum_user` 新增 `last_post_at`（最后发帖/编辑帖子时间），并用存量未删除帖子最新 `create_at` 回填，支撑关注列表 `sort=active` 排序。
 
 ---
